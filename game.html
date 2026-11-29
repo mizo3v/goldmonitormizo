@@ -1,476 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gold Price Predictor (10-Month Chart Edition)</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #fbbf24;
-      --green: #22c55e;
-      --red: #ef4444;
-      --blue: #38bdf8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 20px;
-    }
-    .container {
-      width: 100%;
-      max-width: 820px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-    }
-    h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
-    .stats {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.95rem;
-    }
-    .stat-box {
-      background: #0f172a;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .stat-box span { color: var(--muted); font-size: 0.8rem; display: block; }
-    .stat-box strong { font-size: 1.05rem; }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      background: #0f172a;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-      font-size: 0.9rem;
-    }
-    .control-group { display: flex; flex-direction: column; gap: 6px; }
-    label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
-    select, input[type="range"] {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      color: var(--text);
-      font-weight: 500;
-    }
-    .chart-wrapper {
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-    canvas { width: 100%; height: 320px; display: block; }
-    .legend {
-      display: flex;
-      gap: 18px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 8px;
-      justify-content: center;
-    }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .bet-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #0f172a;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-    }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    button {
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-up { background: var(--green); color: #052e16; }
-    .btn-down { background: var(--red); color: #fff; }
-    .btn-next {
-      grid-column: span 2;
-      background: var(--gold);
-      color: #422006;
-      display: none;
-    }
-    .feedback {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 10px;
-      text-align: center;
-      font-weight: 600;
-      display: none;
-    }
-    .feedback.win { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--green); color: #86efac; }
-    .feedback.loss { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #fca5a5; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Price Predictor (10-Month Window)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+    display: flex; justify-content: center; min-height: 100vh;
+  }
+  .container { max-width: 820px; width: 100%; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+  }
+  h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
+  .subtitle { font-size: 0.85rem; color: var(--muted); }
+  .controls {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+  select, input[type="range"] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px;
+  }
+  label { cursor: pointer; display: flex; align-items: center; gap: 5px; user-select: none; }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; text-align: center;
+  }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  .stat-val.win { color: var(--green); }
+  .stat-val.loss { color: var(--red); }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px; position: relative;
+  }
+  canvas { width: 100%; height: 320px; display: block; }
+  .bet-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-size: 0.88rem;
+  }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    border: none; border-radius: 10px; padding: 14px; font-size: 1rem;
+    font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-up { background: var(--green); color: #052e16; }
+  .btn-down { background: var(--red); color: #450a0a; }
+  .btn-next {
+    grid-column: span 2; background: var(--gold); color: #451a03; display: none;
+  }
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 8px;
+    font-size: 0.92rem; display: none; line-height: 1.45;
+  }
+  .feedback.correct { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: #a7f3d0; }
+  .feedback.wrong { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #fecaca; }
+  .reset-link {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 10px; font-size: 0.78rem; border-radius: 6px;
+  }
+  .reset-link:hover { color: var(--text); border-color: var(--muted); }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Gold Price Predictor</h1>
-        <small style="color: var(--muted);">10-Month Chart Window • Predict Month 11</small>
-      </div>
-      <div class="stats">
-        <div class="stat-box"><span>Score</span><strong id="scoreVal">0</strong></div>
-        <div class="stat-box" id="streakBox"><span>Streak</span><strong id="streakVal">0 (1x)</strong></div>
-        <div class="stat-box" id="balanceBox"><span>Balance</span><strong id="balanceVal">$10,000.00</strong></div>
-      </div>
-    </header>
-
-    <div class="controls">
-      <div class="control-group">
-        <label for="difficulty">Difficulty Level</label>
-        <select id="difficulty">
-          <option value="easy">Easy (Show Dates & Prices)</option>
-          <option value="medium">Medium (Hide Dates)</option>
-          <option value="hard">Hard (Hide Dates & Prices)</option>
-        </select>
-      </div>
-
-      <div class="control-group">
-        <label>Optional Features</label>
-        <label class="checkbox-row"><input type="checkbox" id="toggleBalance" checked /> Virtual Balance ($10k)</label>
-        <label class="checkbox-row"><input type="checkbox" id="toggleStreak" checked /> Streak Multipliers</label>
-        <label class="checkbox-row"><input type="checkbox" id="toggleSMA" checked /> 5-Period SMA Line</label>
-      </div>
+<div class="container">
+  <header>
+    <div>
+      <h1>Gold Price Predictor</h1>
+      <div class="subtitle">Analyze 10 months of real gold price action and predict Month 11</div>
     </div>
+    <button class="reset-link" onclick="resetGame()">Reset Stats</button>
+  </header>
 
-    <div class="bet-bar" id="betBar">
-      <span>Position Size: <strong id="betPctLabel">25%</strong> (<strong id="betAmtLabel">$2,500</strong>)</span>
-      <input type="range" id="betSlider" min="5" max="100" step="5" value="25" style="width: 180px;" />
+  <div class="controls">
+    <div class="control-group">
+      <span>Difficulty:</span>
+      <select id="difficulty" onchange="drawChart()">
+        <option value="easy">Easy (Dates & Prices)</option>
+        <option value="medium">Medium (Hide Dates)</option>
+        <option value="hard">Hard (Pure Pattern)</option>
+      </select>
     </div>
-
-    <div class="chart-wrapper">
-      <canvas id="chartCanvas" width="760" height="320"></canvas>
-      <div class="legend">
-        <div class="legend-item"><span class="dot" style="background: var(--gold);"></span> Gold Price (10 Months)</div>
-        <div class="legend-item" id="smaLegend"><span class="dot" style="background: var(--blue);"></span> 5-Period SMA</div>
-        <div class="legend-item" id="resultLegend" style="display:none;"><span class="dot" style="background: var(--green);"></span> Month 11 Outcome</div>
-      </div>
+    <div class="control-group">
+      <label><input type="checkbox" id="toggleBalance" checked onchange="toggleFeatures()"> Virtual Balance</label>
+      <label><input type="checkbox" id="toggleStreak" checked onchange="toggleFeatures()"> Streak Bonus</label>
+      <label><input type="checkbox" id="toggleSMA" onchange="drawChart()"> 5-Period SMA</label>
     </div>
-
-    <div class="actions">
-      <button class="btn-up" id="btnUp">▲ Price Goes UP</button>
-      <button class="btn-down" id="btnDown">▼ Price Goes DOWN</button>
-      <button class="btn-next" id="btnNext">Next 10-Month Chart →</button>
-    </div>
-
-    <div class="feedback" id="feedbackBox"></div>
   </div>
 
-  <script>
-    const goldData = [
-      { date: "2023-11", price: 2044.90 }, { date: "2023-12", price: 2062.92 },
-      { date: "2024-01", price: 2039.15 }, { date: "2024-02", price: 2044.20 },
-      { date: "2024-03", price: 2231.56 }, { date: "2024-04", price: 2285.99 },
-      { date: "2024-05", price: 2327.28 }, { date: "2024-06", price: 2326.72 },
-      { date: "2024-07", price: 2409.69 }, { date: "2024-08", price: 2503.38 },
-      { date: "2024-09", price: 2664.41 }, { date: "2024-10", price: 2746.70 },
-      { date: "2024-11", price: 2651.25 }, { date: "2024-12", price: 2624.60 },
-      { date: "2025-01", price: 2798.20 }, { date: "2025-02", price: 2876.21 },
-      { date: "2025-03", price: 3086.34 }, { date: "2025-04", price: 3273.50 },
-      { date: "2025-05", price: 3289.55 }, { date: "2025-06", price: 3266.41 },
-      { date: "2025-07", price: 3285.78 }, { date: "2025-08", price: 3415.77 },
-      { date: "2025-09", price: 3836.23 }, { date: "2025-10", price: 4002.77 },
-      { date: "2025-11", price: 4217.36 }, { date: "2025-12", price: 4322.36 },
-      { date: "2026-01", price: 4865.35 }, { date: "2026-02", price: 5277.89 },
-      { date: "2026-03", price: 4670.35 }, { date: "2026-04", price: 4629.56 },
-      { date: "2026-05", price: 4541.88 }, { date: "2026-06", price: 4006.70 },
-      { date: "2026-07", price: 4041.70 }, { date: "2026-08", price: 4450.00 },
-      { date: "2026-09", price: 4156.10 }, { date: "2026-10", price: 3874.40 },
-      { date: "2026-11", price: 3653.00 }
-    ];
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">Score</div>
+      <div class="stat-val" id="scoreVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Wins</div>
+      <div class="stat-val win" id="winsVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Losses</div>
+      <div class="stat-val loss" id="lossesVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-val" id="winRateVal">0%</div>
+    </div>
+    <div class="stat-box" id="streakBox">
+      <div class="stat-label">Streak</div>
+      <div class="stat-val" id="streakVal">0 (1x)</div>
+    </div>
+    <div class="stat-box" id="balanceBox">
+      <div class="stat-label">Balance</div>
+      <div class="stat-val" id="balanceVal">$10,000</div>
+    </div>
+  </div>
 
-    const VISIBLE_MONTHS = 10;
-    let startIndex = 0;
-    let revealed = false;
-    let score = 0;
-    let streak = 0;
-    let balance = 10000;
+  <div class="bet-bar" id="betBar">
+    <div>Position Size: <strong id="betPctLabel">25%</strong> (<span id="betDollarLabel">$2,500</span>)</div>
+    <input type="range" id="betSlider" min="5" max="100" step="5" value="25" oninput="updateBetLabel()">
+  </div>
 
-    const canvas = document.getElementById("chartCanvas");
-    const ctx = canvas.getContext("2d");
-    const difficultyEl = document.getElementById("difficulty");
-    const toggleBalanceEl = document.getElementById("toggleBalance");
-    const toggleStreakEl = document.getElementById("toggleStreak");
-    const toggleSMAEl = document.getElementById("toggleSMA");
-    const betSlider = document.getElementById("betSlider");
+  <div class="chart-card">
+    <canvas id="chart"></canvas>
+  </div>
 
-    function pickNewRound() {
-      const maxStart = goldData.length - (VISIBLE_MONTHS + 1);
-      startIndex = Math.floor(Math.random() * (maxStart + 1));
-      revealed = false;
+  <div class="actions">
+    <button class="btn-up" id="btnUp" onclick="makeGuess('up')">▲ Price Goes UP</button>
+    <button class="btn-down" id="btnDown" onclick="makeGuess('down')">▼ Price Goes DOWN</button>
+    <button class="btn-next" id="btnNext" onclick="nextRound()">Next 10-Month Chart →</button>
+  </div>
 
-      document.getElementById("btnUp").disabled = false;
-      document.getElementById("btnDown").disabled = false;
-      document.getElementById("btnNext").style.display = "none";
-      document.getElementById("feedbackBox").style.display = "none";
-      document.getElementById("resultLegend").style.display = "none";
-      drawChart();
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const goldData = [
+  { date: "2023-11", price: 2044.90 }, { date: "2023-12", price: 2062.92 },
+  { date: "2024-01", price: 2039.15 }, { date: "2024-02", price: 2044.20 },
+  { date: "2024-03", price: 2231.56 }, { date: "2024-04", price: 2285.99 },
+  { date: "2024-05", price: 2327.28 }, { date: "2024-06", price: 2326.72 },
+  { date: "2024-07", price: 2409.69 }, { date: "2024-08", price: 2503.38 },
+  { date: "2024-09", price: 2664.41 }, { date: "2024-10", price: 2746.70 },
+  { date: "2024-11", price: 2651.25 }, { date: "2024-12", price: 2624.60 },
+  { date: "2025-01", price: 2798.20 }, { date: "2025-02", price: 2876.21 },
+  { date: "2025-03", price: 3086.34 }, { date: "2025-04", price: 3273.50 },
+  { date: "2025-05", price: 3289.55 }, { date: "2025-06", price: 3266.41 },
+  { date: "2025-07", price: 3285.78 }, { date: "2025-08", price: 3415.77 },
+  { date: "2025-09", price: 3836.23 }, { date: "2025-10", price: 4002.77 },
+  { date: "2025-11", price: 4217.36 }, { date: "2025-12", price: 4322.36 },
+  { date: "2026-01", price: 4865.35 }, { date: "2026-02", price: 5277.89 },
+  { date: "2026-03", price: 4670.35 }, { date: "2026-04", price: 4629.56 },
+  { date: "2026-05", price: 4541.88 }, { date: "2026-06", price: 4006.70 },
+  { date: "2026-07", price: 4041.70 }, { date: "2026-08", price: 4450.00 },
+  { date: "2026-09", price: 4156.10 }, { date: "2026-10", price: 3874.40 },
+  { date: "2026-11", price: 3653.00 }
+];
+
+const VISIBLE_MONTHS = 10;
+let startIndex = 0;
+let revealed = false;
+let score = 0;
+let wins = 0;
+let losses = 0;
+let streak = 0;
+let balance = 10000;
+
+function resetGame() {
+  score = 0; wins = 0; losses = 0; streak = 0; balance = 10000;
+  updateStats();
+  nextRound();
+}
+
+function toggleFeatures() {
+  const showBal = document.getElementById("toggleBalance").checked;
+  const showStr = document.getElementById("toggleStreak").checked;
+  document.getElementById("balanceBox").style.display = showBal ? "block" : "none";
+  document.getElementById("betBar").style.display = showBal ? "flex" : "none";
+  document.getElementById("streakBox").style.display = showStr ? "block" : "none";
+}
+
+function updateBetLabel() {
+  const pct = Number(document.getElementById("betSlider").value);
+  document.getElementById("betPctLabel").textContent = pct + "%";
+  const dollars = Math.round(balance * (pct / 100));
+  document.getElementById("betDollarLabel").textContent = "$" + dollars.toLocaleString();
+}
+
+function updateStats() {
+  document.getElementById("scoreVal").textContent = score;
+  document.getElementById("winsVal").textContent = wins;
+  document.getElementById("lossesVal").textContent = losses;
+  const total = wins + losses;
+  const rate = total === 0 ? 0 : Math.round((wins / total) * 100);
+  document.getElementById("winRateVal").textContent = rate + "%";
+  const mult = Math.min(5, Math.floor(streak / 2) + 1);
+  document.getElementById("streakVal").textContent = streak + " (" + mult + "x)";
+  document.getElementById("balanceVal").textContent = "$" + Math.round(balance).toLocaleString();
+  updateBetLabel();
+}
+
+function nextRound() {
+  const maxStart = goldData.length - VISIBLE_MONTHS - 1;
+  startIndex = Math.floor(Math.random() * (maxStart + 1));
+  revealed = false;
+  document.getElementById("btnUp").disabled = false;
+  document.getElementById("btnDown").disabled = false;
+  document.getElementById("btnNext").style.display = "none";
+  document.getElementById("feedback").style.display = "none";
+  drawChart();
+}
+
+function makeGuess(direction) {
+  if (revealed) return;
+  revealed = true;
+  document.getElementById("btnUp").disabled = true;
+  document.getElementById("btnDown").disabled = true;
+  document.getElementById("btnNext").style.display = "block";
+
+  const lastVisible = goldData[startIndex + VISIBLE_MONTHS - 1];
+  const target = goldData[startIndex + VISIBLE_MONTHS];
+  const diff = target.price - lastVisible.price;
+  const pctChange = (diff / lastVisible.price) * 100;
+  const actualDir = diff >= 0 ? "up" : "down";
+  const isCorrect = direction === actualDir;
+
+  const useStreak = document.getElementById("toggleStreak").checked;
+  const mult = useStreak ? Math.min(5, Math.floor(streak / 2) + 1) : 1;
+
+  const pctBet = Number(document.getElementById("betSlider").value) / 100;
+  const betAmount = balance * pctBet;
+  const signedMove = direction === "up" ? pctChange : -pctChange;
+  const pnl = betAmount * (signedMove / 100);
+  balance = Math.max(0, balance + pnl);
+
+  if (isCorrect) {
+    wins++;
+    streak++;
+    score += 100 * mult;
+  } else {
+    losses++;
+    streak = 0;
+  }
+
+  updateStats();
+  drawChart();
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + (isCorrect ? "correct" : "wrong");
+  fb.style.display = "block";
+  const arrow = diff >= 0 ? "▲" : "▼";
+  const pnlText = document.getElementById("toggleBalance").checked
+    ? ` | Trade P&L: <strong>${pnl >= 0 ? "+" : "-"}$${Math.abs(Math.round(pnl)).toLocaleString()}</strong>`
+    : "";
+  fb.innerHTML = `${isCorrect ? "<strong>Correct!</strong>" : "<strong>Wrong!</strong>"} Month 11 (${target.date}) closed at <strong>$${target.price.toFixed(2)}</strong> (${arrow} ${Math.abs(pctChange).toFixed(2)}% from $${lastVisible.price.toFixed(2)})${pnlText}.`;
+}
+
+function drawChart() {
+  const canvas = document.getElementById("chart");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const diffMode = document.getElementById("difficulty").value;
+  const showSMA = document.getElementById("toggleSMA").checked;
+
+  const sliceCount = revealed ? VISIBLE_MONTHS + 1 : VISIBLE_MONTHS;
+  const series = goldData.slice(startIndex, startIndex + sliceCount);
+  const prices = series.map(d => d.price);
+
+  const minP = Math.min(...prices) * 0.985;
+  const maxP = Math.max(...prices) * 1.015;
+  const padL = diffMode === "hard" ? 24 : 68;
+  const padR = 24;
+  const padT = 24;
+  const padB = diffMode === "easy" ? 36 : 24;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const totalSlots = VISIBLE_MONTHS + 1;
+  const xPos = idx => padL + (idx / (totalSlots - 1)) * plotW;
+  const yPos = val => padT + plotH - ((val - minP) / (maxP - minP)) * plotH;
+
+  // Grid & Y-axis labels
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1;
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#94a3b8";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const val = minP + ((maxP - minP) * i) / 4;
+    const y = yPos(val);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    if (diffMode !== "hard") {
+      ctx.fillText("$" + Math.round(val).toLocaleString(), padL - 8, y + 4);
     }
+  }
 
-    function updateUI() {
-      const mult = toggleStreakEl.checked ? Math.min(5, Math.floor(streak / 2) + 1) : 1;
-      document.getElementById("scoreVal").textContent = score;
-      document.getElementById("streakVal").textContent = `${streak} (${mult}x)`;
-      document.getElementById("streakBox").style.display = toggleStreakEl.checked ? "block" : "none";
-
-      document.getElementById("balanceBox").style.display = toggleBalanceEl.checked ? "block" : "none";
-      document.getElementById("betBar").style.display = toggleBalanceEl.checked ? "flex" : "none";
-      document.getElementById("balanceVal").textContent = "$" + balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-      const pct = Number(betSlider.value);
-      document.getElementById("betPctLabel").textContent = pct + "%";
-      document.getElementById("betAmtLabel").textContent = "$" + Math.round(balance * (pct / 100)).toLocaleString("en-US");
-      document.getElementById("smaLegend").style.display = toggleSMAEl.checked ? "flex" : "none";
-      drawChart();
+  // X-axis dates
+  if (diffMode === "easy") {
+    ctx.textAlign = "center";
+    for (let i = 0; i < totalSlots; i++) {
+      const label = i < VISIBLE_MONTHS ? goldData[startIndex + i].date : (revealed ? goldData[startIndex + i].date : "?");
+      ctx.fillText(label, xPos(i), H - 10);
     }
+  }
 
-    function drawChart() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const diff = difficultyEl.value;
-      const showDates = diff === "easy";
-      const showPrices = diff !== "hard";
-
-      const visibleSlice = goldData.slice(startIndex, startIndex + VISIBLE_MONTHS);
-      const nextPoint = goldData[startIndex + VISIBLE_MONTHS];
-      const activePoints = revealed ? [...visibleSlice, nextPoint] : visibleSlice;
-
-      const prices = activePoints.map(d => d.price);
-      const minP = Math.min(...prices) * 0.985;
-      const maxP = Math.max(...prices) * 1.015;
-
-      const padLeft = showPrices ? 72 : 28;
-      const padRight = 32;
-      const padTop = 26;
-      const padBottom = showDates ? 42 : 24;
-      const plotW = w - padLeft - padRight;
-      const plotH = h - padTop - padBottom;
-
-      const totalSlots = VISIBLE_MONTHS + 1; // 10 visible + 1 target slot
-      const getX = (i) => padLeft + (i / (totalSlots - 1)) * plotW;
-      const getY = (p) => padTop + plotH - ((p - minP) / (maxP - minP)) * plotH;
-
-      // Grid lines
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 1;
-      for (let g = 0; g <= 4; g++) {
-        const y = padTop + (g / 4) * plotH;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(w - padRight, y);
-        ctx.stroke();
-
-        if (showPrices) {
-          const val = maxP - (g / 4) * (maxP - minP);
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "12px system-ui";
-          ctx.textAlign = "right";
-          ctx.fillText("$" + Math.round(val).toLocaleString(), padLeft - 10, y + 4);
-        }
-      }
-
-      // Target "?" vertical guide
-      const targetX = getX(VISIBLE_MONTHS);
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = "#475569";
-      ctx.beginPath();
-      ctx.moveTo(targetX, padTop);
-      ctx.lineTo(targetX, padTop + plotH);
-      ctx.stroke();
-      ctx.restore();
-
-      // 5-Period SMA
-      if (toggleSMAEl.checked) {
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        let started = false;
-        for (let i = 4; i < visibleSlice.length; i++) {
-          let sum = 0;
-          for (let j = 0; j < 5; j++) sum += visibleSlice[i - j].price;
-          const sma = sum / 5;
-          const x = getX(i);
-          const y = getY(sma);
-          if (!started) { ctx.moveTo(x, y); started = true; }
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      // Main 10-Month Gold Price Line
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      visibleSlice.forEach((d, i) => {
-        const x = getX(i);
-        const y = getY(d.price);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      // Data points & X-axis labels
-      visibleSlice.forEach((d, i) => {
-        const x = getX(i);
-        const y = getY(d.price);
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (showDates) {
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "11px system-ui";
-          ctx.textAlign = "center";
-          ctx.fillText(d.date, x, h - 14);
-        }
-      });
-
-      // Month 11 (Hidden or Revealed)
-      const lastVisible = visibleSlice[visibleSlice.length - 1];
-      if (!revealed) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "bold 16px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillText("?", targetX, getY(lastVisible.price) + 5);
-        if (showDates) {
-          ctx.font = "11px system-ui";
-          ctx.fillText("Month 11", targetX, h - 14);
-        }
-      } else {
-        const isUp = nextPoint.price >= lastVisible.price;
-        const color = isUp ? "#22c55e" : "#ef4444";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(getX(VISIBLE_MONTHS - 1), getY(lastVisible.price));
-        ctx.lineTo(targetX, getY(nextPoint.price));
-        ctx.stroke();
-
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(targetX, getY(nextPoint.price), 6, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (showDates) {
-          ctx.fillStyle = color;
-          ctx.font = "bold 11px system-ui";
-          ctx.textAlign = "center";
-          ctx.fillText(nextPoint.date, targetX, h - 14);
-        }
-      }
+  // 5-Period SMA
+  if (showSMA) {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 4; i < series.length; i++) {
+      let sum = 0;
+      for (let j = 0; j < 5; j++) sum += series[i - j].price;
+      const avg = sum / 5;
+      const x = xPos(i), y = yPos(avg);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
     }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
-    function handleGuess(guessUp) {
-      if (revealed) return;
-      revealed = true;
+  // Main price line (first 10 months)
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < VISIBLE_MONTHS; i++) {
+    const x = xPos(i), y = yPos(series[i].price);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
 
-      const tenthMonth = goldData[startIndex + VISIBLE_MONTHS - 1];
-      const eleventhMonth = goldData[startIndex + VISIBLE_MONTHS];
-      const pctChange = (eleventhMonth.price - tenthMonth.price) / tenthMonth.price;
-      const actualUp = eleventhMonth.price >= tenthMonth.price;
-      const won = guessUp === actualUp;
+  // Points for first 10 months
+  for (let i = 0; i < VISIBLE_MONTHS; i++) {
+    const x = xPos(i), y = yPos(series[i].price);
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-      const mult = toggleStreakEl.checked ? Math.min(5, Math.floor(streak / 2) + 1) : 1;
-      let pnlText = "";
+  // Month 11 marker (? or revealed segment)
+  const lastX = xPos(VISIBLE_MONTHS - 1);
+  const lastY = yPos(series[VISIBLE_MONTHS - 1].price);
+  const nextX = xPos(VISIBLE_MONTHS);
 
-      if (won) {
-        streak++;
-        score += 100 * mult;
-      } else {
-        streak = 0;
-      }
+  if (!revealed) {
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(nextX, lastY);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-      if (toggleBalanceEl.checked) {
-        const betRatio = Number(betSlider.value) / 100;
-        const wager = balance * betRatio;
-        const signedMove = guessUp ? pctChange : -pctChange;
-        const pnl = wager * signedMove;
-        balance = Math.max(0, balance + pnl);
-        const sign = pnl >= 0 ? "+" : "-";
-        pnlText = ` | Balance P&L: ${sign}$${Math.abs(pnl).toFixed(2)}`;
-      }
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.arc(nextX, lastY, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 13px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("?", nextX, lastY + 4);
+  } else {
+    const revY = yPos(series[VISIBLE_MONTHS].price);
+    const up = series[VISIBLE_MONTHS].price >= series[VISIBLE_MONTHS - 1].price;
+    ctx.strokeStyle = up ? "#10b981" : "#ef4444";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(nextX, revY);
+    ctx.stroke();
 
-      const fb = document.getElementById("feedbackBox");
-      fb.className = "feedback " + (won ? "win" : "loss");
-      const dirWord = actualUp ? "UP" : "DOWN";
-      const pctStr = `${pctChange >= 0 ? "+" : ""}${(pctChange * 100).toFixed(2)}%`;
-      fb.textContent = `${won ? "Correct!" : "Wrong!"} Month 11 (${eleventhMonth.date}) went ${dirWord} from $${tenthMonth.price.toFixed(2)} to $${eleventhMonth.price.toFixed(2)} (${pctStr})${pnlText}`;
-      fb.style.display = "block";
+    ctx.fillStyle = up ? "#10b981" : "#ef4444";
+    ctx.beginPath();
+    ctx.arc(nextX, revY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
 
-      document.getElementById("btnUp").disabled = true;
-      document.getElementById("btnDown").disabled = true;
-      document.getElementById("btnNext").style.display = "block";
-      document.getElementById("resultLegend").style.display = "flex";
-      updateUI();
-    }
-
-    document.getElementById("btnUp").addEventListener("click", () => handleGuess(true));
-    document.getElementById("btnDown").addEventListener("click", () => handleGuess(false));
-    document.getElementById("btnNext").addEventListener("click", pickNewRound);
-    difficultyEl.addEventListener("change", drawChart);
-    toggleBalanceEl.addEventListener("change", updateUI);
-    toggleStreakEl.addEventListener("change", updateUI);
-    toggleSMAEl.addEventListener("change", updateUI);
-    betSlider.addEventListener("input", updateUI);
-
-    pickNewRound();
-    updateUI();
-  </script>
+window.addEventListener("resize", drawChart);
+updateStats();
+nextRound();
+</script>
 </body>
 </html>
