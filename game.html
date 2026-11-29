@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Chart Predictor (2023–2026)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-dim: rgba(245, 158, 11, 0.2);
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .container { width: 100%; max-width: 920px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 1.5rem; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+  .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-box { background: var(--panel); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 90px; }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  .controls-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-title { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .toggle-btn { background: var(--bg); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.15s; }
+  .toggle-btn.active { background: var(--gold-dim); color: var(--gold); border-color: var(--gold); font-weight: 600; }
+  .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; cursor: pointer; user-select: none; background: var(--bg); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); }
+  .checkbox-label input { accent-color: var(--gold); width: 15px; height: 15px; }
+  .chart-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; margin-bottom: 16px; }
+  .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.88rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .legend { display: flex; gap: 14px; font-size: 0.8rem; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  canvas { width: 100%; height: 340px; display: block; background: #0b1120; border-radius: 8px; border: 1px solid #1e293b; }
+  .action-area { display: flex; flex-direction: column; gap: 12px; }
+  .wager-row { display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--panel); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); }
+  .wager-row input[type=range] { accent-color: var(--gold); width: 160px; }
+  .guess-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .btn-guess { padding: 16px; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; }
+  .btn-guess:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn-guess:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-up { background: var(--green); }
+  .btn-down { background: var(--red); }
+  .result-banner { padding: 14px 18px; border-radius: 10px; text-align: center; font-weight: 600; display: none; flex-direction: column; gap: 10px; align-items: center; }
+  .result-banner.win { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: #6ee7b7; }
+  .result-banner.lose { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #fca5a5; }
+  .btn-next { background: var(--gold); color: #0f172a; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+  .btn-next:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>&#9733; Gold Price Predictor <span style="font-size:0.85rem;color:var(--muted);font-weight:400;">(2023–2026 Data)</span></h1>
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-label">Score</div>
+        <div class="stat-val" id="scoreVal">0</div>
+      </div>
+      <div class="stat-box" id="streakBox">
+        <div class="stat-label">Streak</div>
+        <div class="stat-val" id="streakVal">0 &#128293;</div>
+      </div>
+      <div class="stat-box" id="balanceBox" style="display:none;">
+        <div class="stat-label">Balance</div>
+        <div class="stat-val" id="balanceVal" style="color:var(--green);">$10,000</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-panel">
+    <div class="control-group">
+      <div class="control-title">Difficulty Level</div>
+      <div class="btn-group" id="diffGroup">
+        <button class="toggle-btn active" data-diff="easy">Easy (Full Info)</button>
+        <button class="toggle-btn" data-diff="medium">Medium (No Dates)</button>
+        <button class="toggle-btn" data-diff="hard">Hard (Blind Pattern)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-title">Optional Features</div>
+      <div class="btn-group">
+        <label class="checkbox-label"><input type="checkbox" id="chkBalance"> Virtual Balance</label>
+        <label class="checkbox-label"><input type="checkbox" id="chkStreak" checked> Streak Multiplier</label>
+        <label class="checkbox-label"><input type="checkbox" id="chkSMA"> 5-Period SMA</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">
+      <span id="roundInfo">Round 1 &bull; Predict the next step</span>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--gold);"></i> Gold Price</span>
+        <span id="smaLegend" style="display:none;"><i class="dot" style="background:var(--blue);"></i> 5-SMA</span>
+      </div>
+    </div>
+    <canvas id="chartCanvas" width="880" height="340"></canvas>
+  </div>
+
+  <div class="action-area">
+    <div class="wager-row" id="wagerRow" style="display:none;">
+      <span style="font-size:0.9rem;color:var(--muted);">Trade Allocation:</span>
+      <input type="range" id="wagerSlider" min="10" max="100" step="10" value="20">
+      <strong id="wagerText" style="color:var(--gold);min-width:110px;">20% ($2,000)</strong>
+    </div>
+
+    <div class="guess-buttons" id="guessBtns">
+      <button class="btn-guess btn-up" onclick="makeGuess('up')">&#9650; PRICE GOES UP</button>
+      <button class="btn-guess btn-down" onclick="makeGuess('down')">&#9660; PRICE GOES DOWN</button>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <div id="resultMsg" style="font-size:1.05rem;"></div>
+      <button class="btn-next" onclick="nextRound()">Next Chart Segment &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Historical & recent gold prices (USD/oz) spanning late 2023 to Nov 2026
+const goldSeries = [
+  { d: "2023-11", p: 2044.90 }, { d: "2023-12", p: 2062.92 }, { d: "2024-01", p: 2039.15 },
+  { d: "2024-02", p: 2044.20 }, { d: "2024-03", p: 2231.56 }, { d: "2024-04", p: 2285.99 },
+  { d: "2024-05", p: 2327.28 }, { d: "2024-06", p: 2326.72 }, { d: "2024-07", p: 2409.69 },
+  { d: "2024-08-06", p: 2632.10 }, { d: "2024-08-14", p: 2701.90 }, { d: "2024-08-20", p: 2741.40 },
+  { d: "2024-09-06", p: 2738.40 }, { d: "2024-09-12", p: 2732.20 }, { d: "2024-09-28", p: 2863.20 },
+  { d: "2024-10-03", p: 2872.90 }, { d: "2024-10-23", p: 2984.80 }, { d: "2024-11-02", p: 2983.70 },
+  { d: "2024-11-15", p: 2805.50 }, { d: "2024-12-14", p: 2889.30 }, { d: "2025-01-18", p: 2990.70 },
+  { d: "2025-01-23", p: 3015.80 }, { d: "2025-02-15", p: 3140.50 }, { d: "2025-03-01", p: 3082.90 },
+  { d: "2025-03-08", p: 3147.30 }, { d: "2025-03-12", p: 3152.90 }, { d: "2025-03-21", p: 3277.50 },
+  { d: "2025-03-28", p: 3289.40 }, { d: "2025-04-05", p: 3229.40 }, { d: "2025-04-12", p: 3459.30 },
+  { d: "2025-04-18", p: 3547.50 }, { d: "2025-04-25", p: 3574.70 }, { d: "2025-05-03", p: 3464.00 },
+  { d: "2025-05-10", p: 3570.60 }, { d: "2025-05-16", p: 3450.70 }, { d: "2025-05-24", p: 3595.50 },
+  { d: "2025-05-30", p: 3542.30 }, { d: "2025-06-07", p: 3546.30 }, { d: "2025-06-14", p: 3652.40 },
+  { d: "2025-06-21", p: 3584.90 }, { d: "2025-06-27", p: 3546.20 }, { d: "2025-07-05", p: 3538.40 },
+  { d: "2025-07-12", p: 3562.20 }, { d: "2025-07-18", p: 3544.80 }, { d: "2025-07-26", p: 3534.60 },
+  { d: "2025-08-02", p: 3539.60 }, { d: "2025-08-09", p: 3621.40 }, { d: "2025-08-16", p: 3523.70 },
+  { d: "2025-08-23", p: 3559.60 }, { d: "2025-08-30", p: 3662.70 }, { d: "2025-09-06", p: 3801.40 },
+  { d: "2025-09-13", p: 3832.30 }, { d: "2025-09-20", p: 3852.50 }, { d: "2025-09-27", p: 3964.70 },
+  { d: "2025-10-04", p: 4071.10 }, { d: "2025-10-11", p: 4173.00 }, { d: "2025-10-18", p: 4388.90 },
+  { d: "2025-10-25", p: 4315.10 }, { d: "2025-11-01", p: 4173.80 }, { d: "2025-11-08", p: 4187.20 },
+  { d: "2025-11-15", p: 4272.50 }, { d: "2025-11-22", p: 4250.90 }, { d: "2025-11-28", p: 4396.40 },
+  { d: "2025-12-06", p: 4386.20 }, { d: "2025-12-13", p: 4476.30 }, { d: "2025-12-20", p: 4537.60 },
+  { d: "2025-12-27", p: 4710.00 }, { d: "2026-01-03", p: 4484.40 }, { d: "2026-01-10", p: 4661.40 },
+  { d: "2026-01-17", p: 4759.20 }, { d: "2026-01-24", p: 5160.40 }, { d: "2026-01-31", p: 4880.00 },
+  { d: "2026-02-07", p: 5119.80 }, { d: "2026-02-14", p: 5183.80 }, { d: "2026-02-21", p: 5223.40 },
+  { d: "2026-02-28", p: 5396.20 }, { d: "2026-03-07", p: 5306.80 }, { d: "2026-03-14", p: 5210.40 },
+  { d: "2026-03-21", p: 4716.20 }, { d: "2026-03-28", p: 4624.80 }, { d: "2026-04-03", p: 4784.10 },
+  { d: "2026-04-11", p: 4896.40 }, { d: "2026-04-18", p: 4987.30 }, { d: "2026-04-25", p: 4844.80 },
+  { d: "2026-05-02", p: 4747.80 }, { d: "2026-05-09", p: 4834.90 }, { d: "2026-05-16", p: 4662.20 },
+  { d: "2026-05-23", p: 4623.40 }, { d: "2026-05-30", p: 4659.50 }, { d: "2026-06-06", p: 4429.00 },
+  { d: "2026-06-13", p: 4300.40 }, { d: "2026-06-19", p: 4308.50 }, { d: "2026-06-27", p: 4156.90 },
+  { d: "2026-07-03", p: 4186.60 }, { d: "2026-07-11", p: 4173.60 }, { d: "2026-07-18", p: 4075.80 },
+  { d: "2026-07-25", p: 4129.70 }, { d: "2026-08-01", p: 4107.00 }, { d: "2026-08-08", p: 4399.70 },
+  { d: "2026-08-15", p: 4437.30 }, { d: "2026-08-22", p: 4680.60 }, { d: "2026-08-29", p: 4529.90 },
+  { d: "2026-09-05", p: 4476.60 }, { d: "2026-09-12", p: 4408.90 }, { d: "2026-09-19", p: 4424.90 },
+  { d: "2026-09-26", p: 4321.20 }, { d: "2026-10-03", p: 4162.30 }, { d: "2026-10-10", p: 4216.30 },
+  { d: "2026-10-17", p: 4181.10 }, { d: "2026-10-24", p: 4007.90 }, { d: "2026-10-31", p: 3898.90 },
+  { d: "2026-11-07", p: 4074.90 }, { d: "2026-11-14", p: 3886.30 }, { d: "2026-11-21", p: 3515.40 },
+  { d: "2026-11-27", p: 3639.60 }
+];
+
+let difficulty = 'easy';
+let showBalance = false;
+let useStreak = true;
+let showSMA = false;
+
+let score = 0;
+let streak = 0;
+let balance = 10000;
+let round = 1;
+let startIdx = 0;
+const windowSize = 18;
+let revealed = false;
+
+const canvas = document.getElementById('chartCanvas');
+const ctx = canvas.getContext('2d');
+
+// Setup controls
+document.querySelectorAll('#diffGroup .toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#diffGroup .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    difficulty = btn.dataset.diff;
+    drawChart();
+  });
+});
+
+document.getElementById('chkBalance').addEventListener('change', (e) => {
+  showBalance = e.target.checked;
+  document.getElementById('balanceBox').style.display = showBalance ? 'block' : 'none';
+  document.getElementById('wagerRow').style.display = showBalance ? 'flex' : 'none';
+  updateWagerText();
+});
+
+document.getElementById('chkStreak').addEventListener('change', (e) => {
+  useStreak = e.target.checked;
+  document.getElementById('streakBox').style.opacity = useStreak ? '1' : '0.4';
+});
+
+document.getElementById('chkSMA').addEventListener('change', (e) => {
+  showSMA = e.target.checked;
+  document.getElementById('smaLegend').style.display = showSMA ? 'flex' : 'none';
+  drawChart();
+});
+
+document.getElementById('wagerSlider').addEventListener('input', updateWagerText);
+
+function updateWagerText() {
+  const pct = parseInt(document.getElementById('wagerSlider').value);
+  const amt = Math.round(balance * (pct / 100));
+  document.getElementById('wagerText').textContent = `${pct}% ($${amt.toLocaleString()})`;
+}
+
+function pickSegment() {
+  const maxStart = goldSeries.length - windowSize - 1;
+  startIdx = Math.floor(Math.random() * maxStart);
+  revealed = false;
+  document.getElementById('resultBanner').style.display = 'none';
+  document.querySelectorAll('.btn-guess').forEach(b => b.disabled = false);
+  document.getElementById('roundInfo').textContent = `Round ${round} • Predict the next movement`;
+  drawChart();
+}
+
+function calcSMA(data, period) {
+  let sma = [];
+  for (let i = 0; i < data.length; i++) {
+    if (i < period - 1) { sma.push(null); continue; }
+    let sum = 0;
+    for (let j = 0; j < period; j++) sum += data[i - j].p;
+    sma.push(sum / period);
+  }
+  return sma;
+}
+
+function drawChart() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const sliceEnd = revealed ? startIdx + windowSize + 1 : startIdx + windowSize;
+  const segment = goldSeries.slice(startIdx, sliceEnd);
+  const fullContext = goldSeries.slice(Math.max(0, startIdx - 5), sliceEnd);
+  const smaFull = calcSMA(fullContext, 5);
+  const smaSegment = smaFull.slice(smaFull.length - segment.length);
+
+  const prices = segment.map(x => x.p);
+  const minP = Math.min(...prices) * 0.992;
+  const maxP = Math.max(...prices) * 1.008;
+  const rangeP = maxP - minP || 1;
+
+  const padL = difficulty === 'hard' ? 30 : 75;
+  const padR = 55;
+  const padT = 25;
+  const padB = difficulty === 'easy' ? 35 : 20;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const totalSlots = windowSize + 1;
+  const getX = (i) => padL + (i / (totalSlots - 1)) * plotW;
+  const getY = (p) => padT + plotH - ((p - minP) / rangeP) * plotH;
+
+  // Grid lines & Y-axis labels
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px system-ui';
+  ctx.textAlign = 'right';
+
+  const gridLines = 5;
+  for (let i = 0; i <= gridLines; i++) {
+    const val = minP + (rangeP * i) / gridLines;
+    const y = getY(val);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+
+    if (difficulty !== 'hard') {
+      ctx.fillText('$' + val.toFixed(0), padL - 10, y + 4);
+    }
+  }
+
+  // X-axis dates (Easy mode or when revealed)
+  if (difficulty === 'easy' || revealed) {
+    ctx.textAlign = 'center';
+    for (let i = 0; i < segment.length; i += 4) {
+      const x = getX(i);
+      ctx.fillText(segment[i].d, x, h - 10);
+    }
+  }
+
+  // Mystery zone box
+  const mysteryX = getX(windowSize - 1);
+  const endX = getX(windowSize);
+  ctx.fillStyle = revealed ? 'rgba(255,255,255,0.03)' : 'rgba(245, 158, 11, 0.08)';
+  ctx.fillRect(mysteryX, padT, endX - mysteryX, plotH);
+
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#475569';
+  ctx.beginPath();
+  ctx.moveTo(mysteryX, padT);
+  ctx.lineTo(mysteryX, padT + plotH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (!revealed) {
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 22px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('?', (mysteryX + endX) / 2, padT + plotH / 2 + 8);
+  }
+
+  // Draw 5-SMA if enabled
+  if (showSMA) {
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    smaSegment.forEach((val, i) => {
+      if (val === null) return;
+      const x = getX(i);
+      const y = getY(val);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  // Draw main Gold Price line
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const visibleCount = revealed ? windowSize : segment.length;
+  for (let i = 0; i < visibleCount; i++) {
+    const x = getX(i);
+    const y = getY(segment[i].p);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Draw data points
+  for (let i = 0; i < visibleCount; i++) {
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(getX(i), getY(segment[i].p), 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Draw revealed step
+  if (revealed) {
+    const prev = segment[windowSize - 1];
+    const curr = segment[windowSize];
+    const isUp = curr.p >= prev.p;
+    const color = isUp ? '#10b981' : '#ef4444';
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(getX(windowSize - 1), getY(prev.p));
+    ctx.lineTo(getX(windowSize), getY(curr.p));
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(getX(windowSize), getY(curr.p), 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function makeGuess(dir) {
+  if (revealed) return;
+  revealed = true;
+  document.querySelectorAll('.btn-guess').forEach(b => b.disabled = true);
+
+  const prev = goldSeries[startIdx + windowSize - 1];
+  const next = goldSeries[startIdx + windowSize];
+  const actualUp = next.p >= prev.p;
+  const won = (dir === 'up' && actualUp) || (dir === 'down' && !actualUp);
+
+  const pctChange = ((next.p - prev.p) / prev.p) * 100;
+  const mult = useStreak ? Math.min(1 + streak * 0.5, 5) : 1;
+
+  if (won) {
+    const pts = Math.round(100 * mult);
+    score += pts;
+    streak++;
+  } else {
+    streak = 0;
+  }
+
+  let balanceMsg = '';
+  if (showBalance) {
+    const wagerPct = parseInt(document.getElementById('wagerSlider').value) / 100;
+    const wagerAmt = balance * wagerPct;
+    // Leverage 5x on price percentage move so monthly/weekly swings feel impactful
+    const moveFactor = Math.abs(pctChange) / 100 * 5;
+    const pnl = won ? wagerAmt * moveFactor : -wagerAmt * moveFactor;
+    balance = Math.max(100, Math.round(balance + pnl));
+    document.getElementById('balanceVal').textContent = '$' + balance.toLocaleString();
+    document.getElementById('balanceVal').style.color = balance >= 10000 ? 'var(--green)' : 'var(--red)';
+    updateWagerText();
+    const sign = pnl >= 0 ? '+' : '-';
+    balanceMsg = ` | P&L: ${sign}$${Math.abs(Math.round(pnl)).toLocaleString()}`;
+  }
+
+  document.getElementById('scoreVal').textContent = score.toLocaleString();
+  document.getElementById('streakVal').innerHTML = `${streak} &#128293;`;
+
+  const banner = document.getElementById('resultBanner');
+  banner.className = 'result-banner ' + (won ? 'win' : 'lose');
+  banner.style.display = 'flex';
+
+  const arrow = actualUp ? '&#9650;' : '&#9660;';
+  document.getElementById('resultMsg').innerHTML =
+    `${won ? 'Correct!' : 'Wrong!'} Gold moved ${arrow} <strong>${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}%</strong> ` +
+    `($${prev.p.toFixed(2)} &#8594; $${next.p.toFixed(2)} on ${next.d})${balanceMsg}`;
+
+  drawChart();
+}
+
+function nextRound() {
+  round++;
+  pickSegment();
+}
+
+pickSegment();
+</script>
+</body>
+</html>
