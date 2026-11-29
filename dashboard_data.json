@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-11-29T16:07:38.998Z",
-  "currentPrice": 3657.97,
-  "selectedUnit": "oz",
+  "timestamp": "2026-11-29T16:12:40.233Z",
+  "currentPrice": 3656.3,
+  "selectedUnit": "g",
   "activeModel": "V",
   "modelScores": {
-    "Daily": 42.80070029582946,
-    "Weekly": 42.04885699118699,
-    "Monthly": 38.800778521504526,
-    "LongTerm": 36.20330413455714
+    "Daily": 91.55322597517203,
+    "Weekly": 91.55322597517203,
+    "Monthly": 96.51485613819443,
+    "LongTerm": 50
   }
 }
