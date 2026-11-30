@@ -205,7 +205,9 @@
         <h1>Gold Monitor Mizo</h1>
         <div class="price-display" id="price">Loading...</div>
         
-        <div class="controls-row">
+               <!-- Row 1: Unit Selector -->
+                      <!-- Row 1: Unit and Buttons -->
+        <div class="controls-row" style="justify-content: space-between; margin-bottom: 10px;">
             <div class="unit-selector">
                 <label>Unit: </label>
                 <select id="unitSelect" onchange="changeUnit()">
@@ -214,30 +216,36 @@
                     <option value="pound">8g Gold Pound</option>
                 </select>
             </div>
-            
+
+            <!-- Buttons beside each other on the right -->
+            <div style="display:flex; flex-direction:row; gap:6px; flex-shrink:0; align-items:center;">
+                <button onclick="window.location.href='viewer.html'"
+                        style="background:#3a6ea5; color:#fff; border:1px solid #5f8bc9;
+                               border-radius:16px; padding:7px 12px; font-size:14px;
+                               font-weight:600; cursor:pointer; white-space:nowrap;">
+                    charTs
+                </button>
+                <button onclick="window.location.href='game.html'"
+                        style="background:#3a6ea5; color:#fff; border:1px solid #5f8bc9;
+                               border-radius:16px; padding:7px 12px; font-size:14px;
+                               font-weight:600; cursor:pointer; white-space:nowrap;">
+                    game
+                </button>
+            </div>
+        </div>
+
+        <!-- Row 2: Timeframes -->
+        <div class="controls-row" style="justify-content: center; margin-bottom: 15px;">
             <div class="timeframe-selector">
                 <button id="btn-1h" class="active" onclick="changeTimeframe('1h')">1H</button>
                 <button id="btn-24h" onclick="changeTimeframe('24h')">24H</button>
+                <button id="btn-1w" onclick="changeTimeframe('1w')">1W</button>
+                <button id="btn-15d" onclick="changeTimeframe('15d')">15D</button>
                 <button id="btn-1m" onclick="changeTimeframe('1m')">1M</button>
+                <button id="btn-6m" onclick="changeTimeframe('6m')">6M</button>
+                <button id="btn-1y" onclick="changeTimeframe('1y')">1Y</button>
             </div>
-
-            <!-- V MODEL BUTTON: moved to right, no icon -->
-<div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0; align-items:flex-end;">
-    <button onclick="window.location.href='viewer.html'"
-            style="background:#3a6ea5; color:#fff; border:1px solid #5f8bc9;
-                   border-radius:16px; padding:7px 6px; font-size:14px;
-                   font-weight:600; cursor:pointer; white-space:nowrap;">
-        charTs
-    </button>
-      <button onclick="window.location.href='game.html'"
-            style="background:#3a6ea5; color:#fff; border:1px solid #5f8bc9;
-                   border-radius:16px; padding:7px 6px; font-size:14px;
-                   font-weight:600; cursor:pointer; white-space:nowrap;">
-        game
-    </button>
-</div>
         </div>
-
         <div class="chart-container">
             <canvas id="goldChart"></canvas>
         </div>
@@ -576,8 +584,16 @@
                 interval = "1m"; limit = 60;
             } else if (currentTimeframe === "24h") {
                 interval = "15m"; limit = 96; 
+            } else if (currentTimeframe === "1w") {
+                interval = "1h"; limit = 168; // 7 days * 24 hours
+            } else if (currentTimeframe === "15d") {
+                interval = "4h"; limit = 90;  // 15 days * 6 (4h candles)
             } else if (currentTimeframe === "1m") {
-                interval = "4h"; limit = 180; 
+                interval = "1d"; limit = 30;  // 30 days
+            } else if (currentTimeframe === "6m") {
+                interval = "1d"; limit = 180; // 6 months
+            } else if (currentTimeframe === "1y") {
+                interval = "1w"; limit = 52;  // 52 weeks
             }
 
             try {
@@ -597,10 +613,14 @@
                     let date = new Date(timestamp);
                     let timeStr;
                     
-                    if (currentTimeframe === "1m") {
-                        timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-                    } else {
+                    // Format dates differently based on how long the timeframe is
+                    if (currentTimeframe === "1h" || currentTimeframe === "24h") {
                         timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    } else if (currentTimeframe === "1w" || currentTimeframe === "15d") {
+                        timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' }) + " " + date.toLocaleTimeString([], { hour: '2-digit' });
+                    } else {
+                        // For 1M, 6M, 1Y - just show the date
+                        timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
                     }
 
                     let convertedPrice = convertPrice(closePrice, "ounce");
@@ -614,6 +634,7 @@
                 console.log("Could not load history:", e);
             }
         }
+
 
         function convertPrice(priceInOz, fromUnit) {
             let priceInGrams = priceInOz / GRAMS_PER_OUNCE;
@@ -654,10 +675,13 @@
         function changeTimeframe(tf) {
             currentTimeframe = tf;
             
-            document.getElementById('btn-1h').classList.remove('active');
-            document.getElementById('btn-24h').classList.remove('active');
-            document.getElementById('btn-1m').classList.remove('active');
-            document.getElementById(`btn-${tf}`).classList.add('active');
+            // Remove active class from ALL buttons
+            const buttons = document.querySelectorAll('.timeframe-selector button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to the clicked button
+            const activeBtn = document.getElementById(`btn-${tf}`);
+            if (activeBtn) activeBtn.classList.add('active');
 
             loadHistory().then(() => updatePrice());
         }
