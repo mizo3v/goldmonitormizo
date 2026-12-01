@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-01T13:12:06.878Z",
-  "currentPrice": 3661.65,
+  "timestamp": "2026-12-01T16:53:15.530Z",
+  "currentPrice": 3599.96,
   "selectedUnit": "g",
   "activeModel": "V",
   "modelScores": {
-    "Daily": 88.3973060105299,
-    "Weekly": 90.91301256404947,
-    "Monthly": 96.04922640963802,
-    "LongTerm": 97.99902939516151
+    "Daily": 45.641542569121974,
+    "Weekly": 45.641542569121974,
+    "Monthly": 43.42177677470675,
+    "LongTerm": 50
   }
 }
