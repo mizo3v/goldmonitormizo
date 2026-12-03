@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold Coin Dip‑Trader</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #1a1a1a;
+      color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app-container {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* --- Header --- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.5rem 0;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .header-title h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #f5e6c8;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .header-title h1 span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #b8a98a;
+      background: #2a2a2a;
+      padding: 0.1rem 0.7rem;
+      border-radius: 20px;
+      border: 1px solid #3a3a3a;
+    }
+    .header-sub {
+      color: #9a8a6a;
+      font-size: 0.95rem;
+      margin-left: 0.5rem;
+      font-weight: 300;
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      background: #2a2a2a;
+      border: 1px solid #4a4a4a;
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #d0c0a0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .icon-btn:hover { background: #3a3a3a; border-color: #6a6a6a; }
+
+    /* --- Unified Top Panel --- */
+    .top-panel {
+      background: #222222;
+      border-radius: 1.2rem;
+      border: 1px solid #333333;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: flex;
+      gap: 2rem; /* Space between left column and right column */
+      flex-wrap: wrap;
+    }
+
+    /* Left Column: Portfolio Setup */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 180px;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #9a8a6a;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      width: 100%;
+    }
+    .input-row label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #8a7a5a;
+      font-weight: 500;
+    }
+    .input-row input, .input-row select {
+      background: #1a1a1a;
+      border: 1px solid #404040;
+      border-radius: 12px;
+      padding: 0.5rem 0.9rem;
+      color: #f0f0f0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .input-row input:focus, .input-row select:focus { border-color: #b8963c; }
+    .input-row input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Right Column: Trade Inputs & Stats */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+      min-width: 300px;
+    }
+
+    /* Top Trade Row */
+    .trade-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+    .trade-inputs-row .input-row {
+      flex: 1;
+      min-width: 100px;
+    }
+    .trade-inputs-row .input-row[style*="width"] { flex: none; } /* Keep specific widths for action/date if set */
+
+    /* Bottom Stats Row */
+    .stats-execute-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 1rem;
+    }
+    .stats-group {
+      display: flex;
+      gap: 0.8rem;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: #1e1e1e;
+      border-radius: 10px;
+      border: 1px solid #444;
+      padding: 0.6rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      flex: 1;
+      min-width: 100px;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #8a7a5a;
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f0e6d0;
+      line-height: 1.1;
+    }
+    .stat-sub { font-size: 0.65rem; color: #7a6a4a; }
+
+    .execute-wrapper {
+      flex: 0 0 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .action-btn {
+      background: #b8963c;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.5rem;
+      height: 44px;
+      width: 100%;
+    }
+    .action-btn:hover { background: #d4af37; }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    /* --- History Table --- */
+    .history-wrapper {
+      border-radius: 1rem;
+      border: 1px solid #333;
+      overflow-x: auto;
+      background: #1e1e1e;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 850px;
+    }
+    th {
+      background: #2a2a2a;
+      padding: 0.7rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #b8a98a;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #3a3a3a;
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #2a2a2a;
+      color: #d0c8b8;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .sell-badge {
+      background: #3d2a1a;
+      color: #e6a86a;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+    .buy-badge {
+      background: #1a3d1a;
+      color: #7acc7a;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+    .empty-history {
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: #6a5a4a;
+      font-style: italic;
+    }
+    /* Editable Date Input inside Table */
+       /* Editable Date Input inside Table */
+    .date-edit-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #d0c8b8;
+      font-size: 0.85rem;
+      font-family: inherit;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      width: 125px; /* Increased from 110px to fit the full year */
+      outline: none;
+      transition: 0.2s;
+    }
+    .date-edit-input:hover {
+      border-color: #444;
+      background: #2a2a2a;
+    }
+    .date-edit-input:focus {
+      border-color: #b8963c;
+      background: #1a1a1a;
+    }
+    
+    /* Hide the calendar icon to prevent overlap */
+    .date-edit-input::-webkit-calendar-picker-indicator {
+      display: none;
+      -webkit-appearance: none;
+    }
+    .date-edit-input:hover {
+      border-color: #444;
+      background: #2a2a2a;
+    }
+    .date-edit-input:focus {
+      border-color: #b8963c;
+      background: #1a1a1a;
+    }
+
+    /* --- Side Panel --- */
+    .side-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 340px;
+      max-width: 90vw;
+      background: #222222;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.5);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 999;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      border-left: 2px solid #b8963c;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .side-panel.open { transform: translateX(0); }
+    .side-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .side-panel-header h2 { font-size: 1.2rem; color: #f5e6c8; }
+    .close-panel {
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #9a8a6a;
+      padding: 0 0.3rem;
+    }
+    .close-panel:hover { color: #f0f0f0; }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .overlay.open { opacity: 1; visibility: visible; }
+
+    /* Toggle Groups */
+    .toggle-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #d0c0a0;
+      cursor: pointer;
+      font-weight: 400;
+    }
+    .toggle-item input[type="radio"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #5a5a5a;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.1s;
+      margin: 0;
+    }
+    .toggle-item input[type="radio"]:checked { border-color: #d4af37; }
+    .toggle-item input[type="radio"]:checked::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #d4af37;
+      border-radius: 50%;
+    }
+    .toggle-item input[type="radio"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Utility */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .history-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #d0c0a0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .history-controls { display: flex; align-items: center; gap: 1rem; }
+    .sort-btn {
+      background: transparent;
+      border: 1px solid #444;
+      color: #9a8a6a;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .sort-btn:hover { border-color: #b8963c; color: #d0c0a0; }
+    .hint-text {
+      font-size: 0.75rem;
+      color: #7a6a4a;
+      margin-top: 0.4rem;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Overlay for side panel -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Side Panel (Settings) -->
+<div class="side-panel" id="sidePanel">
+  <div class="side-panel-header">
+    <h2>⚙️ Settings</h2>
+    <button class="close-panel" id="closePanel">✕</button>
+  </div>
+
+  <div class="field-group">
+    <div class="section-label">2 &nbsp; PRICING MODE</div>
+    <div class="toggle-group" id="pricingModeGroup">
+      <label class="toggle-item">
+        <input type="radio" name="pricingMode" value="manual"> Manual (enter price)
+      </label>
+      <label class="toggle-item">
+        <input type="radio" name="pricingMode" value="auto" checked> Auto target (static profit)
+      </label>
+    </div>
+  </div>
+
+  <div class="field-group" id="profitField">
+    <div class="input-row" style="margin-bottom: 0;">
+      <label>PROFIT PER COIN ($)</label>
+      <input type="number" id="profitPerCoin" value="20" step="0.1" min="0.1">
+    </div>
+    <div class="hint-text">Next buy = sell – profit · next sell = buy + profit</div>
+  </div>
+
+  <div class="field-group">
+    <div class="section-label">COIN FRACTIONAL POLICY</div>
+    <div class="toggle-group" id="coinPolicyGroup">
+      <label class="toggle-item">
+        <input type="radio" name="coinPolicy" value="whole" checked> Whole coins only
+      </label>
+      <label class="toggle-item">
+        <input type="radio" name="coinPolicy" value="fractional"> Allow fractional (½/¼)
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Main App Container -->
+<div class="app-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">
+      <h1>🥇 Gold Coin Dip‑Trader <span>accumulate</span></h1>
+      <div class="header-sub">Buy low · sell high · stack sats — whole or fractional coins.</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="settingsBtn">⚙️ Settings</button>
+      <button class="icon-btn" id="resetBtn">↻ Reset all</button>
+    </div>
+  </div>
+
+  <!-- Unified Top Panel (Exactly matching layout) -->
+  <div class="top-panel">
+    
+    <!-- Left Col: Portfolio Setup -->
+    <div class="left-col">
+      <div class="section-label">1 &nbsp; PORTFOLIO SETUP</div>
+      <div class="input-row" style="width: 160px;">
+        <label>STARTING GOLD COINS</label>
+        <input type="number" id="startCoins" value="3" step="0.001" min="0.001">
+      </div>
+      <div class="input-row" style="width: 160px; margin-top: 0.5rem;">
+        <label>STARTING EXTRA CASH ($)</label>
+        <input type="number" id="startCash" value="0" step="0.01" min="0">
+      </div>
+    </div>
+
+    <!-- Right Col: Trade Inputs & Stats -->
+    <div class="right-col">
+      
+      <!-- Trade Inputs Row -->
+      <div class="trade-inputs-row">
+        <div class="input-row" style="max-width: 110px;">
+          <label>ACTION</label>
+          <select id="actionSelect">
+            <option value="sell">SELL</option>
+            <option value="buy">BUY</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <label>PRICE PER COIN ($)</label>
+          <input type="number" id="pricePerCoin" value="930" step="0.01" min="0.01">
+        </div>
+        <div class="input-row" id="coinsToSellWrapper">
+          <label>COINS TO SELL</label>
+          <input type="number" id="coinsToSell" value="3" step="0.001" min="0.001">
+        </div>
+        <!-- Optional Date input moved here for layout -->
+        <div class="input-row" style="max-width: 150px;">
+          <label>TRADE DATE</label>
+          <input type="date" id="tradeDate">
+        </div>
+        <div class="hint-text" id="tradeHint"></div>
+      </div>
+
+      <!-- Stats & Execute Row -->
+      <div class="stats-execute-row">
+        <div class="stats-group">
+          <div class="stat-card">
+            <div class="stat-label">GOLD COINS</div>
+            <div class="stat-value" id="statCoins">3</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">AVAILABLE CASH</div>
+            <div class="stat-value" id="statCash">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">NET COIN GAIN</div>
+            <div class="stat-value" id="statNetGain">+0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">NEXT TARGET PRICE</div>
+            <div class="stat-value" id="statNextPrice">—</div>
+            <div class="stat-sub" id="nextPriceHint">execute first trade</div>
+          </div>
+        </div>
+
+        <div class="execute-wrapper">
+          <button class="action-btn" id="executeBtn">Execute trade</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- History Section -->
+  <div>
+    <div class="history-header">
+      <h2>📋 Trade History</h2>
+      <div class="history-controls">
+        <span class="history-count" id="historyCount">0 trades</span>
+        <button class="sort-btn" id="sortBtn" title="Toggle Sort Order">↓ Newest First</button>
+        <button class="sort-btn" id="exportCsvBtn" style="border-color: #7acc7a; color: #7acc7a;">⬇ Export CSV</button>
+        <button class="sort-btn" id="exportPicBtn" style="border-color: #b8963c; color: #b8963c;">📸 Save image</button>
+      </div>
+    </div>
+    <div class="history-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Action</th>
+            <th>Price / coin</th>
+            <th>Coins traded</th>
+            <th>Cash change</th>
+            <th>Coins held</th>
+            <th>Cash balance</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="8" class="empty-history">No trades yet — execute a trade to see history.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- STATE ----------
+  let state = {
+    startingCoins: 3,
+    startingCash: 0,
+    currentCoins: 3,
+    availableCash: 0,
+    coinPolicy: 'whole',
+    pricingMode: 'auto',
+    profitPerCoin: 20,
+    autoLocked: false,
+    nextAutoPrice: null,
+    lastTradeAction: null,
+    trades: [],
+  };
+
+  let sortNewestFirst = true;
+
+  // DOM references
+  const startCoinsInput = document.getElementById('startCoins');
+  const startCashInput = document.getElementById('startCash');
+  const profitField = document.getElementById('profitField');
+  const profitPerCoinInput = document.getElementById('profitPerCoin');
+  const statCoins = document.getElementById('statCoins');
+  const statCash = document.getElementById('statCash');
+  const statNetGain = document.getElementById('statNetGain');
+  const statNextPrice = document.getElementById('statNextPrice');
+  const nextPriceHint = document.getElementById('nextPriceHint');
+  const actionSelect = document.getElementById('actionSelect');
+  const pricePerCoinInput = document.getElementById('pricePerCoin');
+  const coinsToSellWrapper = document.getElementById('coinsToSellWrapper');
+  const coinsToSellInput = document.getElementById('coinsToSell');
+  const tradeDateInput = document.getElementById('tradeDate');
+  const executeBtn = document.getElementById('executeBtn');
+  const tradeHint = document.getElementById('tradeHint');
+  const historyBody = document.getElementById('historyBody');
+  const historyCount = document.getElementById('historyCount');
+  const resetBtn = document.getElementById('resetBtn');
+  const sortBtn = document.getElementById('sortBtn');
+
+  // Side Panel DOM
+  const settingsBtn = document.getElementById('settingsBtn');
+  const sidePanel = document.getElementById('sidePanel');
+  const overlay = document.getElementById('overlay');
+  const closePanelBtn = document.getElementById('closePanel');
+
+  // Radio groups
+  const pricingRadios = document.querySelectorAll('input[name="pricingMode"]');
+  const policyRadios = document.querySelectorAll('input[name="coinPolicy"]');
+
+  // ---------- SIDE PANEL LOGIC ----------
+  function openPanel() {
+    sidePanel.classList.add('open');
+    overlay.classList.add('open');
+  }
+  function closePanel() {
+    sidePanel.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+  settingsBtn.addEventListener('click', openPanel);
+  closePanelBtn.addEventListener('click', closePanel);
+  overlay.addEventListener('click', closePanel);
+
+  // ---------- DATE HELPERS ----------
+  function getTodayString() {
+    const d = new Date();
+    return d.toISOString().split('T')[0];
+  }
+
+  function addTwoMonths(dateStr) {
+    const d = new Date(dateStr);
+    d.setMonth(d.getMonth() + 2);
+    return d.toISOString().split('T')[0];
+  }
+
+  // ---------- SORT LOGIC ----------
+  sortBtn.addEventListener('click', () => {
+    sortNewestFirst = !sortNewestFirst;
+    sortBtn.textContent = sortNewestFirst ? '↓ Newest First' : '↑ Oldest First';
+    renderHistory();
+  });
+
+  // ---------- HELPERS ----------
+  function roundCoins(val) { return Math.round(val * 1000) / 1000; }
+  function roundCash(val) { return Math.round(val * 100) / 100; }
+  function formatCoins(val) { return roundCoins(val).toFixed(3).replace(/\.?0+$/, '') || '0'; }
+  function formatCash(val) { return '$' + roundCash(val).toFixed(2); }
+
+  function applyCoinPolicy(amount) {
+    if (state.coinPolicy === 'whole') return Math.floor(amount);
+    return Math.floor(amount * 4) / 4;
+  }
+
+  function maxAffordableCoins(price) {
+    if (price <= 0) return 0;
+    return applyCoinPolicy(state.availableCash / price);
+  }
+
+  // ---------- REFRESH UI ----------
+  function refreshUI() {
+    // Dashboard
+    statCoins.textContent = formatCoins(state.currentCoins);
+    statCash.textContent = formatCash(state.availableCash);
+    const netGain = state.currentCoins - state.startingCoins;
+    statNetGain.textContent = (netGain >= 0 ? '+' : '') + formatCoins(netGain);
+
+    // Next target price
+    if (state.pricingMode === 'auto') {
+      if (state.nextAutoPrice !== null) {
+        statNextPrice.textContent = '$' + state.nextAutoPrice.toFixed(2);
+        if (state.lastTradeAction === 'sell') {
+          nextPriceHint.textContent = 'next BUY target (sell − profit)';
+        } else if (state.lastTradeAction === 'buy') {
+          nextPriceHint.textContent = 'next SELL target (buy + profit)';
+        } else {
+          nextPriceHint.textContent = 'enter first trade price';
+        }
+      } else {
+        statNextPrice.textContent = '—';
+        nextPriceHint.textContent = 'execute first trade';
+      }
+    } else {
+      statNextPrice.textContent = '—';
+      nextPriceHint.textContent = 'manual mode';
+    }
+
+    // Mode Badge & Profit Field visibility
+    if (state.pricingMode === 'auto') {
+      profitField.style.display = 'flex';
+    } else {
+      profitField.style.display = 'none';
+    }
+
+    // Sync starting inputs (disabled after any trade)
+    const hasTrades = state.trades.length > 0;
+    startCoinsInput.disabled = hasTrades;
+    startCashInput.disabled = hasTrades;
+    policyRadios.forEach(r => r.disabled = hasTrades);
+
+    // Auto mode: prefill & lock price if needed
+    if (state.pricingMode === 'auto' && state.autoLocked && state.nextAutoPrice !== null) {
+      pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+      pricePerCoinInput.disabled = true;
+    } else {
+      pricePerCoinInput.disabled = false;
+    }
+
+    // Coins to sell visibility
+    if (actionSelect.value === 'sell') {
+      coinsToSellWrapper.style.display = 'flex';
+      const maxSell = state.currentCoins;
+      let currentVal = parseFloat(coinsToSellInput.value);
+      if (isNaN(currentVal) || currentVal > maxSell || currentVal <= 0) {
+        coinsToSellInput.value = maxSell > 0 ? maxSell : 0;
+      }
+      coinsToSellInput.max = maxSell;
+      coinsToSellInput.min = 0.001;
+    } else {
+      coinsToSellWrapper.style.display = 'none';
+    }
+
+    // Date restriction logic
+    let dateWarning = false;
+    let nextAvailableDate = null;
+    if (state.trades.length > 0) {
+      const lastTrade = state.trades[state.trades.length - 1];
+      nextAvailableDate = addTwoMonths(lastTrade.date);
+      if (tradeDateInput.value < nextAvailableDate) {
+        dateWarning = true;
+      }
+    }
+
+    // Trade hint
+    tradeHint.className = 'hint-text';
+    if (state.pricingMode === 'auto' && !state.autoLocked && state.trades.length === 0) {
+      tradeHint.textContent = 'ℹ️ Enter your first trade price manually — it will lock future prices.';
+    } else if (state.pricingMode === 'auto' && state.autoLocked) {
+      tradeHint.textContent = '🔒 Price auto‑calculated and locked. Execute trade.';
+    } else {
+      tradeHint.textContent = '';
+    }
+
+    if (nextAvailableDate) {
+      const msg = dateWarning ? `⚠️ Must wait until ${nextAvailableDate} to trade.` : `ℹ️ Next trade allowed after: ${nextAvailableDate}`;
+      if (tradeHint.textContent) tradeHint.textContent += ' | ' + msg;
+      else tradeHint.textContent = msg;
+      if (dateWarning) tradeHint.style.color = '#ff6b6b';
+      else tradeHint.style.color = '#7a6a4a';
+    }
+
+    // Execute button state
+    const price = parseFloat(pricePerCoinInput.value);
+    executeBtn.disabled = isNaN(price) || price <= 0 || dateWarning;
+
+    // Render history
+    renderHistory();
+        // Add this at the very end of refreshUI():
+        localStorage.setItem('goldTraderState', JSON.stringify(state));
+  }
+
+  function renderHistory() {
+    historyCount.textContent = state.trades.length + ' trade' + (state.trades.length !== 1 ? 's' : '');
+    
+    if (state.trades.length === 0) {
+      historyBody.innerHTML = `<tr><td colspan="8" class="empty-history">No trades yet — execute a trade to see history.</td></tr>`;
+      return;
+    }
+
+    // Sort logic
+    let displayTrades = [...state.trades];
+    if (sortNewestFirst) {
+      displayTrades = displayTrades.reverse();
+    }
+
+    let html = '';
+    displayTrades.forEach((t_data, idx) => {
+      const originalIdx = state.trades.indexOf(t_data);
+      const badge = t_data.action === 'sell' ? 'sell-badge' : 'buy-badge';
+      const actionLabel = t_data.action === 'sell' ? 'SELL' : 'BUY';
+      const cashChangeStr = (t_data.cashChange >= 0 ? '+' : '') + formatCash(t_data.cashChange);
+      
+      // Highlight editable date input
+      html += `<tr>
+        <td>${originalIdx + 1}</td>
+        <td>
+          <input type="date" class="date-edit-input" data-index="${originalIdx}" value="${t_data.date}">
+        </td>
+        <td><span class="${badge}">${actionLabel}</span></td>
+        <td>$${t_data.price.toFixed(2)}</td>
+        <td>${formatCoins(t_data.coins)}</td>
+        <td>${cashChangeStr}</td>
+        <td>${formatCoins(t_data.remainingCoins)}</td>
+        <td>${formatCash(t_data.remainingCash)}</td>
+      </tr>`;
+    });
+    historyBody.innerHTML = html;
+
+    // Attach listeners to the dynamically created date inputs
+    document.querySelectorAll('.date-edit-input').forEach(input => {
+      input.addEventListener('change', (e) => {
+        const idx = parseInt(e.target.dataset.index, 10);
+        const newDate = e.target.value;
+        if (newDate) {
+          state.trades[idx].date = newDate;
+          refreshUI(); // Re-validate 2-month restriction
+        }
+      });
+    });
+
+// Add this right at the end of the refreshUI() function, before the closing bracket:
+localStorage.setItem('goldTraderState', JSON.stringify(state));
+
+
+  }
+
+  // ---------- SYNC & LOGIC ----------
+  function syncStateFromInputs() {
+    if (state.trades.length === 0) {
+      const sc = parseFloat(startCoinsInput.value);
+      if (!isNaN(sc) && sc > 0) {
+        state.startingCoins = roundCoins(sc);
+        state.currentCoins = roundCoins(sc);
+      }
+      const cash = parseFloat(startCashInput.value);
+      if (!isNaN(cash) && cash >= 0) {
+        state.startingCash = roundCash(cash);
+        state.availableCash = roundCash(cash);
+      }
+    }
+    const profit = parseFloat(profitPerCoinInput.value);
+    if (!isNaN(profit) && profit > 0) state.profitPerCoin = profit;
+  }
+
+  function updateAutoPriceAfterTrade(action, executedPrice) {
+    if (state.pricingMode !== 'auto') return;
+    if (!state.autoLocked) state.autoLocked = true;
+    const profit = state.profitPerCoin;
+    if (action === 'sell') {
+      let nextBuy = Math.max(executedPrice - profit, 0.01);
+      state.nextAutoPrice = roundCash(nextBuy);
+    } else if (action === 'buy') {
+      state.nextAutoPrice = roundCash(executedPrice + profit);
+    }
+    state.lastTradeAction = action;
+    actionSelect.value = action === 'sell' ? 'buy' : 'sell';
+    pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+    pricePerCoinInput.disabled = true;
+  }
+
+  function executeTrade() {
+    let price = parseFloat(pricePerCoinInput.value);
+    if (isNaN(price) || price <= 0) {
+      alert('Please enter a valid price per coin.');
+      return;
+    }
+    const action = actionSelect.value;
+    const tradeDate = tradeDateInput.value;
+
+    if (state.pricingMode === 'auto' && state.autoLocked && state.nextAutoPrice !== null) {
+      price = state.nextAutoPrice;
+    }
+
+    if (state.trades.length === 0) {
+      syncStateFromInputs();
+      state.currentCoins = state.startingCoins;
+      state.availableCash = state.startingCash;
+    }
+
+    if (action === 'sell') {
+      let coinsToSell = parseFloat(coinsToSellInput.value);
+      if (isNaN(coinsToSell) || coinsToSell <= 0) {
+        alert('Enter a valid coin amount to sell.');
+        return;
+      }
+      if (coinsToSell > state.currentCoins) coinsToSell = state.currentCoins;
+      coinsToSell = applyCoinPolicy(coinsToSell);
+      if (coinsToSell <= 0) {
+        alert('Coin amount after policy rounding is zero. Cannot sell.');
+        return;
+      }
+      const cashIn = roundCash(coinsToSell * price);
+      state.currentCoins = roundCoins(state.currentCoins - coinsToSell);
+      state.availableCash = roundCash(state.availableCash + cashIn);
+
+      state.trades.push({
+        date: tradeDate,
+        action: 'sell', price, coins: coinsToSell,
+        cashChange: cashIn,
+        remainingCoins: state.currentCoins,
+        remainingCash: state.availableCash
+      });
+
+      if (state.pricingMode === 'auto') updateAutoPriceAfterTrade('sell', price);
+      else { actionSelect.value = 'buy'; state.lastTradeAction = 'sell'; }
+      
+      coinsToSellInput.value = state.currentCoins;
+    } 
+    else if (action === 'buy') {
+      const maxCoins = maxAffordableCoins(price);
+      if (maxCoins <= 0) {
+        alert('Not enough cash to buy any coins at this price (after rounding policy).');
+        return;
+      }
+      const cost = roundCash(maxCoins * price);
+      state.currentCoins = roundCoins(state.currentCoins + maxCoins);
+      state.availableCash = roundCash(state.availableCash - cost);
+
+      state.trades.push({
+        date: tradeDate,
+        action: 'buy', price, coins: maxCoins,
+        cashChange: -cost,
+        remainingCoins: state.currentCoins,
+        remainingCash: state.availableCash
+      });
+
+      if (state.pricingMode === 'auto') updateAutoPriceAfterTrade('buy', price);
+      else { actionSelect.value = 'sell'; state.lastTradeAction = 'buy'; }
+      
+      coinsToSellInput.value = state.currentCoins;
+    }
+
+    if (actionSelect.value === 'sell') coinsToSellInput.value = state.currentCoins;
+    
+    // Auto-advance date to 2 months from this new trade
+    tradeDateInput.value = addTwoMonths(tradeDate);
+    
+    refreshUI();
+  }
+
+  // ---------- RESET ----------
+  function resetAll() {
+    state = {
+      startingCoins: 3,
+      startingCash: 0,
+      currentCoins: 3,
+      availableCash: 0,
+      coinPolicy: 'whole',
+      pricingMode: 'auto',
+      profitPerCoin: 20,
+      autoLocked: false,
+      nextAutoPrice: null,
+      lastTradeAction: null,
+      trades: [],
+    };
+
+    startCoinsInput.value = 3;
+    startCashInput.value = 0;
+    startCoinsInput.disabled = false;
+    startCashInput.disabled = false;
+    
+    document.querySelector('input[name="pricingMode"][value="auto"]').checked = true;
+    document.querySelector('input[name="coinPolicy"][value="whole"]').checked = true;
+    policyRadios.forEach(r => r.disabled = false);
+    
+    profitPerCoinInput.value = 20;
+    actionSelect.value = 'sell';
+    pricePerCoinInput.value = 930;
+    pricePerCoinInput.disabled = false;
+    coinsToSellInput.value = 3;
+    tradeDateInput.value = getTodayString();
+    executeBtn.disabled = false;
+    tradeHint.textContent = '';
+
+    sortNewestFirst = true;
+    sortBtn.textContent = '↓ Newest First';
+
+    refreshUI();
+  }
+
+  // ---------- EVENT LISTENERS ----------
+  // Pricing Mode Radios
+  pricingRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      state.pricingMode = e.target.value;
+      if (state.pricingMode === 'manual') {
+        state.autoLocked = false;
+        state.nextAutoPrice = null;
+        pricePerCoinInput.disabled = false;
+      } else {
+        if (state.trades.length > 0) {
+          const last = state.trades[state.trades.length - 1];
+          state.autoLocked = true;
+          if (last.action === 'sell') {
+            let nextBuy = Math.max(last.price - state.profitPerCoin, 0.01);
+            state.nextAutoPrice = roundCash(nextBuy);
+            actionSelect.value = 'buy';
+          } else {
+            state.nextAutoPrice = roundCash(last.price + state.profitPerCoin);
+            actionSelect.value = 'sell';
+          }
+          pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+          pricePerCoinInput.disabled = true;
+          state.lastTradeAction = last.action;
+        } else {
+          state.autoLocked = false;
+          state.nextAutoPrice = null;
+          pricePerCoinInput.disabled = false;
+        }
+      }
+      refreshUI();
+    });
+  });
+
+  // Coin Policy Radios
+  policyRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      state.coinPolicy = e.target.value;
+      refreshUI();
+    });
+  });
+
+  // Action Select
+  actionSelect.addEventListener('change', () => {
+    if (actionSelect.value === 'sell') coinsToSellInput.value = state.currentCoins;
+    refreshUI();
+  });
+
+  // Price Input
+  pricePerCoinInput.addEventListener('input', () => {
+    if (state.pricingMode === 'auto' && state.autoLocked) {
+      pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+    }
+    refreshUI();
+  });
+
+  // Coins to Sell Input
+  coinsToSellInput.addEventListener('input', () => {
+    let val = parseFloat(coinsToSellInput.value);
+    if (isNaN(val) || val < 0) val = 0;
+    if (val > state.currentCoins) coinsToSellInput.value = state.currentCoins;
+  });
+
+  // Date Input
+  tradeDateInput.addEventListener('change', refreshUI);
+
+  // Starting Inputs
+  startCoinsInput.addEventListener('input', () => {
+    if (state.trades.length > 0) return;
+    const val = parseFloat(startCoinsInput.value);
+    if (!isNaN(val) && val > 0) {
+      state.startingCoins = roundCoins(val);
+      state.currentCoins = roundCoins(val);
+      refreshUI();
+    }
+  });
+  startCashInput.addEventListener('input', () => {
+    if (state.trades.length > 0) return;
+    const val = parseFloat(startCashInput.value);
+    if (!isNaN(val) && val >= 0) {
+      state.startingCash = roundCash(val);
+      state.availableCash = roundCash(val);
+      refreshUI();
+    }
+  });
+
+  // Profit Input
+  profitPerCoinInput.addEventListener('input', () => {
+    const val = parseFloat(profitPerCoinInput.value);
+    if (!isNaN(val) && val > 0) {
+      state.profitPerCoin = val;
+      if (state.pricingMode === 'auto' && state.autoLocked && state.trades.length > 0) {
+        const last = state.trades[state.trades.length - 1];
+        if (last.action === 'sell') {
+          let nextBuy = Math.max(last.price - state.profitPerCoin, 0.01);
+          state.nextAutoPrice = roundCash(nextBuy);
+          pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+        } else {
+          state.nextAutoPrice = roundCash(last.price + state.profitPerCoin);
+          pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+        }
+      }
+      refreshUI();
+    }
+  });
+
+  // Buttons
+  executeBtn.addEventListener('click', executeTrade);
+  resetBtn.addEventListener('click', resetAll);
+
+  // ---------- EXPORT LOGIC (CSV & IMAGE) ----------
+  
+  // 1. Export CSV
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    if (state.trades.length === 0) return alert("No trades to export.");
+    let csvContent = "data:text/csv;charset=utf-8,Trade #,Date,Action,Price per Coin,Coins Traded,Cash Change,Coins Held,Cash Balance\n";
+    
+    state.trades.forEach((t, index) => {
+      const cashChange = (t.cashChange >= 0 ? '+' : '') + t.cashChange.toFixed(2);
+      csvContent += [index + 1, t.date, t.action.toUpperCase(), t.price.toFixed(2), t.coins, cashChange, t.remainingCoins, t.remainingCash.toFixed(2)].join(",") + "\n";
+    });
+
+    const link = document.createElement("a");
+    link.setAttribute("href", encodeURI(csvContent));
+    link.setAttribute("download", "gold_trade_history.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  // 2. Export as Picture (Canvas)
+   // 2. Export as Picture (Canvas) - HIGH QUALITY
+   document.getElementById('exportPicBtn').addEventListener('click', () => {
+    if (state.trades.length === 0) return alert("No trades to export.");
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Set a high scale factor for crisp text (2x or 3x resolution)
+    const scale = 3; 
+    
+    // Logical dimensions
+    const rowHeight = 45; 
+    const headerHeight = 55;
+    const colWidths = [60, 140, 110, 130, 130, 130, 120, 130]; 
+    const totalWidth = colWidths.reduce((a, b) => a + b, 0);
+    const totalHeight = headerHeight + (state.trades.length * rowHeight) + 20;
+
+    // Set actual physical canvas size (multiplied by scale)
+    canvas.width = totalWidth * scale;
+    canvas.height = totalHeight * scale;
+    
+    // Scale context so we can draw in normal logical coordinates
+    ctx.scale(scale, scale);
+
+    // Background
+    ctx.fillStyle = "#1e1e1e";
+    ctx.fillRect(0, 0, totalWidth, totalHeight);
+
+    // Draw Header Background
+    ctx.fillStyle = "#2a2a2a";
+    ctx.fillRect(0, 0, totalWidth, headerHeight);
+    
+    // Header Text Settings
+    ctx.fillStyle = "#b8a98a";
+    ctx.font = "bold 15px 'Segoe UI', sans-serif";
+    ctx.textBaseline = "middle";
+    
+    const headers = ["#", "Date", "Action", "Price / Coin", "Coins Traded", "Cash Change", "Coins Held", "Cash Balance"];
+    let xOffset = 0;
+    headers.forEach((header, i) => {
+      ctx.fillText(header, xOffset + 15, headerHeight / 2);
+      xOffset += colWidths[i];
+    });
+
+    // Draw Rows
+    ctx.font = "15px 'Segoe UI', sans-serif";
+    state.trades.forEach((t, index) => {
+      const y = headerHeight + (index * rowHeight);
+      
+      // Row background (alternating)
+      ctx.fillStyle = index % 2 === 0 ? "#1e1e1e" : "#222222";
+      ctx.fillRect(0, y, totalWidth, rowHeight);
+      
+      // Row data
+      const cashChangeStr = (t.cashChange >= 0 ? '+' : '') + formatCash(t.cashChange);
+      const rowData = [
+        (index + 1).toString(),
+        t.date,
+        t.action.toUpperCase(),
+        `$${t.price.toFixed(2)}`,
+        formatCoins(t.coins),
+        cashChangeStr,
+        formatCoins(t.remainingCoins),
+        formatCash(t.remainingCash)
+      ];
+
+      let currentX = 0;
+      rowData.forEach((text, colIndex) => {
+        // Color coding for Buy/Sell
+        if (colIndex === 2) { // Action col
+          ctx.fillStyle = t.action === 'sell' ? "#e6a86a" : "#7acc7a";
+        } else {
+          ctx.fillStyle = "#d0c8b8";
+        }
+        
+        ctx.fillText(text, currentX + 15, y + rowHeight / 2);
+        currentX += colWidths[colIndex];
+      });
+      
+      // Draw bottom border
+      ctx.strokeStyle = "#333333";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y + rowHeight);
+      ctx.lineTo(totalWidth, y + rowHeight);
+      ctx.stroke();
+    });
+
+    // Trigger Download
+    const link = document.createElement("a");
+    link.download = "gold_trade_history.png";
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  // ---------- INIT ----------
+  // ---------- INIT ----------
+  // ---------- INIT ----------
+  (function init() {
+    const savedState = localStorage.getItem('goldTraderState');
+    if (savedState) {
+      state = JSON.parse(savedState);
+    } else {
+      state = {
+        startingCoins: 3, startingCash: 0, currentCoins: 3, availableCash: 0,
+        coinPolicy: 'whole', pricingMode: 'auto', profitPerCoin: 20,
+        autoLocked: false, nextAutoPrice: null, lastTradeAction: null, trades: [],
+      };
+    }
+
+    // Apply saved state to inputs
+    startCoinsInput.value = state.startingCoins;
+    startCashInput.value = state.startingCash;
+    profitPerCoinInput.value = state.profitPerCoin;
+    
+    // Safely set the price
+    if (state.autoLocked && state.nextAutoPrice !== null) {
+      pricePerCoinInput.value = state.nextAutoPrice.toFixed(2);
+    } else if (state.trades.length > 0) {
+      pricePerCoinInput.value = state.trades[state.trades.length - 1].price.toFixed(2);
+    } else {
+      pricePerCoinInput.value = 930;
+    }
+
+    coinsToSellInput.value = state.currentCoins;
+    actionSelect.value = 'sell';
+
+    // Fix the Date: Set it to 2 months after the last trade, OR today if no trades
+    if (state.trades.length > 0) {
+      const lastDate = state.trades[state.trades.length - 1].date;
+      tradeDateInput.value = addTwoMonths(lastDate);
+    } else {
+      tradeDateInput.value = getTodayString();
+    }
+
+    // Restore Radio Buttons
+    document.querySelector(`input[name="pricingMode"][value="${state.pricingMode}"]`).checked = true;
+    document.querySelector(`input[name="coinPolicy"][value="${state.coinPolicy}"]`).checked = true;
+    
+    profitField.style.display = state.pricingMode === 'auto' ? 'flex' : 'none';
+
+    refreshUI();
+  })();
+
+</script>
+</body>
+</html>
