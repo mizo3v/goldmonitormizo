@@ -1094,12 +1094,17 @@ localStorage.setItem('goldTraderState', JSON.stringify(state));
   tradeDateInput.addEventListener('change', refreshUI);
 
   // Starting Inputs
+   // Starting Inputs
   startCoinsInput.addEventListener('input', () => {
     if (state.trades.length > 0) return;
     const val = parseFloat(startCoinsInput.value);
     if (!isNaN(val) && val > 0) {
       state.startingCoins = roundCoins(val);
-      state.currentCoins = roundCoins(val);
+      state.currentCoins = roundCoins(val); // Keep current coins synced
+      
+      // THIS IS THE NEW LINE: Sync the "Coins to Sell" input
+      coinsToSellInput.value = val; 
+      
       refreshUI();
     }
   });
