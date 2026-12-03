@@ -1164,14 +1164,15 @@ localStorage.setItem('goldTraderState', JSON.stringify(state));
 
   // 2. Export as Picture (Canvas)
    // 2. Export as Picture (Canvas) - HIGH QUALITY
-   document.getElementById('exportPicBtn').addEventListener('click', () => {
+      // 2. Export as Picture (Canvas) - MOBILE OPTIMIZED
+  document.getElementById('exportPicBtn').addEventListener('click', () => {
     if (state.trades.length === 0) return alert("No trades to export.");
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     
-    // Set a high scale factor for crisp text (2x or 3x resolution)
-    const scale = 3; 
+    // FIX: Lower scale to 2x to prevent Android browser crashes (out of memory)
+    const scale = 2; 
     
     // Logical dimensions
     const rowHeight = 45; 
@@ -1251,15 +1252,20 @@ localStorage.setItem('goldTraderState', JSON.stringify(state));
       ctx.stroke();
     });
 
-    // Trigger Download
-    const link = document.createElement("a");
-    link.download = "gold_trade_history.png";
-    link.href = canvas.toDataURL("image/png");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // FIX: Use setTimeout to let the browser finish rendering before converting to Base64
+    setTimeout(() => {
+      try {
+        const link = document.createElement("a");
+        link.download = "gold_trade_history.png";
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (error) {
+        alert("Mobile browser ran out of memory to save the image. Try exporting as CSV instead.");
+      }
+    }, 100); // 100ms delay
   });
-
   // ---------- INIT ----------
   // ---------- INIT ----------
   // ---------- INIT ----------
