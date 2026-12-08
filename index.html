@@ -14,7 +14,7 @@
     <title>Gold Monitor (W Code)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-              body {
+        body {
             font-family: Arial, sans-serif;
             background-color: #1e1e1e;
             color: white;
@@ -22,8 +22,8 @@
             padding-top: 10px;
             padding-bottom: 20px;
             margin: 0;
-            overflow-x: hidden; /* ADD THIS LINE */
-            width: 100%;        /* ADD THIS LINE */
+            overflow-x: hidden;
+            width: 100%;
         }
         .container {
             background: #2d2d2d;
@@ -33,8 +33,8 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.5);
             width: 95%;
             max-width: 650px;
-            box-sizing: border-box; /* ADD THIS LINE */
-            margin: 0 auto;         /* ADD THIS LINE */
+            box-sizing: border-box;
+            margin: 0 auto;
         }
         h1 { color: #ffd700; margin-top: 0; font-size: 22px; margin-bottom: 10px; }
         .price-display {
@@ -48,9 +48,9 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 15px;
-            flex-wrap: wrap; /* Ensure this is here */
+            flex-wrap: wrap;
             gap: 8px;
-            width: 100%;     /* ADD THIS LINE */
+            width: 100%;
         }
         .unit-selector {
             background: #383838;
@@ -198,9 +198,9 @@
         }
         .vmodel-btn:active {
              padding: 5px 14px;
-    font-size: 12px;
-    border-radius: 20px;
-    font-weight: 600;
+             font-size: 12px;
+             border-radius: 20px;
+             font-weight: 600;
         }
     </style>
 </head>
@@ -210,15 +210,14 @@
         <h1>Gold Monitor Mizo</h1>
         <div class="price-display" id="price">Loading...</div>
         
-               <!-- Row 1: Unit Selector -->
-                      <!-- Row 1: Unit and Buttons -->
+        <!-- Row 1: Unit and Buttons -->
         <div class="controls-row" style="justify-content: space-between; margin-bottom: 10px;">
             <div class="unit-selector">
                 <label>Unit: </label>
                 <select id="unitSelect" onchange="changeUnit()">
                     <option value="ounce">1 Ounce (oz)</option>
                     <option value="gram">1 Gram (g)</option>
-                    <option value="pound">8g Gold Pound</option>
+                    <!-- 8g Pound removed from here as it is now on the right axis -->
                 </select>
             </div>
 
@@ -314,19 +313,17 @@
             if (audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-       document.addEventListener('click', function() {
-    unlockAudio();
-    // If they already activated it previously, update the text so they know sound is ready
-    if (localStorage.getItem("gold_activated") === "true") {
-        document.getElementById("enableBtn").innerText = "🔊 Sound Unlocked & Activated";
-        document.getElementById("enableBtn").style.backgroundColor = "#4CAF50";
-        document.getElementById("enableBtn").style.color = "white";
-    }
-}, { once: true });
+        document.addEventListener('click', function() {
+            unlockAudio();
+            if (localStorage.getItem("gold_activated") === "true") {
+                document.getElementById("enableBtn").innerText = "🔊 Sound Unlocked & Activated";
+                document.getElementById("enableBtn").style.backgroundColor = "#4CAF50";
+                document.getElementById("enableBtn").style.color = "white";
+            }
+        }, { once: true });
 
-        // ---- V MODEL PAGE (GitHub-hosted images) ----
+        // ---- V MODEL PAGE ----
         function openVModelPage() {
-            // Your 3 pictures — made absolute so they resolve inside the blank popup
             const imageUrls = ["chart2.png", "chart3.png", "chart6.png"]
                 .map(f => new URL(f, window.location.href).href);
 
@@ -370,8 +367,6 @@
       justify-content: center;
       gap: 10px;
     }
-
-    /* ── Top-right vertical button stack ── */
     .pic-switcher {
       position: absolute;
       top: 14px;
@@ -401,7 +396,6 @@
       color: #1e1e1e;
       border-color: #ffd700;
     }
-
     .image-wrapper {
       background: #1a1a1a;
       border-radius: 18px;
@@ -476,13 +470,9 @@
 </head>
 <body>
   <div class="card">
-    <!-- 3 small buttons, top-right, stacked -->
     <div class="pic-switcher" id="picSwitcher"></div>
-
     <h1>V model</h1>
-    <div class="image-wrapper" id="imageContainer">
-      <!-- Image injected here -->
-    </div>
+    <div class="image-wrapper" id="imageContainer"></div>
     <button class="back-btn" onclick="window.close();">
       ← Back to Gold Monitor
     </button>
@@ -493,11 +483,9 @@
   </div>
   <script>
     const IMAGES = ${JSON.stringify(imageUrls)};
-
     const container = document.getElementById('imageContainer');
     const statusSpan = document.getElementById('imgStatus');
     const switcher = document.getElementById('picSwitcher');
-
     function showImage(index) {
       container.innerHTML = '';
       const img = document.createElement('img');
@@ -515,12 +503,9 @@
         statusSpan.textContent = 'failed to load';
       };
       container.appendChild(img);
-
       [...switcher.children].forEach((b, i) =>
         b.classList.toggle('active', i === index));
     }
-
-    // build the 3 buttons
     IMAGES.forEach((url, i) => {
       const btn = document.createElement('button');
       btn.textContent = (i + 1);
@@ -528,9 +513,7 @@
       btn.onclick = () => showImage(i);
       switcher.appendChild(btn);
     });
-
     showImage(0);
-
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') window.close();
     });
@@ -547,6 +530,7 @@
             }
         }
 
+        // --- 1. UPDATED CHART INITIALIZATION (DUAL AXIS) ---
         function initChart() {
             const ctx = document.getElementById('goldChart').getContext('2d');
             goldChart = new Chart(ctx, {
@@ -561,7 +545,8 @@
                         borderWidth: 1.5,
                         pointRadius: 0, 
                         fill: true,
-                        tension: 0.2 
+                        tension: 0.2,
+                        yAxisID: 'y' // The visible line uses the left axis
                     }]
                 },
                 options: {
@@ -574,9 +559,24 @@
                             grid: { display: false, drawBorder: false },
                             ticks: { color: '#aaa', font: { size: 9 }, maxTicksLimit: 6 }
                         },
+                        // LEFT AXIS (Selected Unit: Ounce or Gram)
                         y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
                             grid: { color: '#444', drawBorder: false },
-                            ticks: { color: '#aaa', font: { size: 10 } }
+                            ticks: { color: '#e0e0e0', font: { size: 10 } }
+                        },
+                        // RIGHT AXIS (Always 8g Gold Pound)
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false }, // Don't draw grid lines over the chart
+                            ticks: { 
+                                color: '#e6c200', // Make it gold to match the line
+                                font: { size: 10 } 
+                            }
                         }
                     },
                     animation: false 
@@ -584,6 +584,7 @@
             });
         }
 
+        // --- 2. UPDATED HISTORY LOADER (ADDS HIDDEN COIN DATASET) ---
         async function loadHistory() {
             chartLabels.length = 0;
             chartData.length = 0;
@@ -596,15 +597,15 @@
             } else if (currentTimeframe === "24h") {
                 interval = "15m"; limit = 96; 
             } else if (currentTimeframe === "1w") {
-                interval = "1h"; limit = 168; // 7 days * 24 hours
+                interval = "1h"; limit = 168; 
             } else if (currentTimeframe === "15d") {
-                interval = "4h"; limit = 90;  // 15 days * 6 (4h candles)
+                interval = "4h"; limit = 90;  
             } else if (currentTimeframe === "1m") {
-                interval = "1d"; limit = 30;  // 30 days
+                interval = "1d"; limit = 30;  
             } else if (currentTimeframe === "6m") {
-                interval = "1d"; limit = 180; // 6 months
+                interval = "1d"; limit = 180; 
             } else if (currentTimeframe === "1y") {
-                interval = "1w"; limit = 52;  // 52 weeks
+                interval = "1w"; limit = 52;  
             }
 
             try {
@@ -617,26 +618,47 @@
                     dataLength -= 2; 
                 }
 
+                let coinData = []; // Hidden dataset for right axis
+
                 for (let i = 0; i < dataLength; i++) {
                     let timestamp = data[i][0];
-                    let closePrice = parseFloat(data[i][4]); 
+                    let closePriceOz = parseFloat(data[i][4]); 
 
                     let date = new Date(timestamp);
                     let timeStr;
                     
-                    // Format dates differently based on how long the timeframe is
                     if (currentTimeframe === "1h" || currentTimeframe === "24h") {
                         timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     } else if (currentTimeframe === "1w" || currentTimeframe === "15d") {
                         timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' }) + " " + date.toLocaleTimeString([], { hour: '2-digit' });
                     } else {
-                        // For 1M, 6M, 1Y - just show the date
                         timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
                     }
 
-                    let convertedPrice = convertPrice(closePrice, "ounce");
+                    let convertedPrice = convertPrice(closePriceOz, "ounce");
+                    
+                    // Calculate 8g coin price
+                    let priceInGrams = closePriceOz / GRAMS_PER_OUNCE;
+                    let coinPrice = 20 + (7 * priceInGrams);
+
                     chartLabels.push(timeStr);
                     chartData.push(convertedPrice);
+                    coinData.push(coinPrice);
+                }
+                
+                // Update or create the hidden dataset for the right axis
+                if (goldChart.data.datasets.length === 1) {
+                    goldChart.data.datasets.push({
+                        label: 'Coin Price (Hidden)',
+                        data: coinData,
+                        borderColor: 'transparent',
+                        backgroundColor: 'transparent',
+                        pointRadius: 0,
+                        fill: false,
+                        yAxisID: 'y1' // Bind to right axis
+                    });
+                } else {
+                    goldChart.data.datasets[1].data = coinData;
                 }
                 
                 if (goldChart) goldChart.update();
@@ -646,12 +668,10 @@
             }
         }
 
-
         function convertPrice(priceInOz, fromUnit) {
             let priceInGrams = priceInOz / GRAMS_PER_OUNCE;
             if (currentUnit === "gram") return priceInGrams;
             else if (currentUnit === "ounce") return priceInOz;
-            else if (currentUnit === "pound") return 20 + (7 * priceInGrams);
             return priceInOz;
         }
 
@@ -686,11 +706,9 @@
         function changeTimeframe(tf) {
             currentTimeframe = tf;
             
-            // Remove active class from ALL buttons
             const buttons = document.querySelectorAll('.timeframe-selector button');
             buttons.forEach(btn => btn.classList.remove('active'));
             
-            // Add active class to the clicked button
             const activeBtn = document.getElementById(`btn-${tf}`);
             if (activeBtn) activeBtn.classList.add('active');
 
@@ -720,7 +738,6 @@
             
             if (currentUnit === "gram") currentUnitText = "USD/g";
             else if (currentUnit === "ounce") currentUnitText = "USD/oz";
-            else if (currentUnit === "pound") currentUnitText = "USD/coin";
 
             targetIds.forEach(id => {
                 const savedVal = localStorage.getItem(`gold_${currentUnit}_${id}`);
@@ -797,8 +814,9 @@
             intervalId = setInterval(updatePrice, seconds * 1000);
         }
 
+        // --- 3. UPDATED LIVE TICKER (UPDATES BOTH AXES) ---
         async function updatePrice() {
-            const price = await fetchLiveGoldPrice();
+            const price = await fetchLiveGoldPrice(); // Returns price in current unit (oz or g)
             
             if (price !== null) {
                 document.getElementById("price").innerText = price.toFixed(2) + " " + currentUnitText;
@@ -807,6 +825,21 @@
                     let timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     chartLabels.push(timeStr);
                     chartData.push(price);
+
+                    // Calculate the corresponding coin price for the right axis
+                    // We need the price in Ounces to do the math
+                    let priceInOz = (currentUnit === 'gram') ? price * GRAMS_PER_OUNCE : price;
+                    let priceInGrams = priceInOz / GRAMS_PER_OUNCE;
+                    let coinPrice = 20 + (7 * priceInGrams);
+
+                    // Push to the hidden dataset (Right Axis)
+                    if (goldChart.data.datasets.length > 1) {
+                        goldChart.data.datasets[1].data.push(coinPrice);
+                        
+                        if (goldChart.data.datasets[1].data.length > 120) {
+                            goldChart.data.datasets[1].data.shift();
+                        }
+                    }
 
                     if (chartLabels.length > 120) { 
                         chartLabels.shift();
