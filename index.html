@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TNZ9WH3D"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-TNZ9WH3D"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -37,12 +37,31 @@
             margin: 0 auto;
         }
         h1 { color: #ffd700; margin-top: 0; font-size: 22px; margin-bottom: 10px; }
+        
         .price-display {
             font-size: 32px;
             font-weight: bold;
             color: #ffd700;
-            margin: 10px 0;
+            margin: 10px 0 5px 0;
         }
+
+        /* --- TRADING SESSIONS CSS (No squares, smaller text) --- */
+        .session-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #ccc;
+        }
+        .session-indicators span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            /* Removed background, padding, and border */
+        }
+
         .controls-row {
             display: flex;
             justify-content: space-between;
@@ -65,6 +84,9 @@
             font-size: 14px;
             display: flex;
             gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 100%;
         }
         .timeframe-selector button {
             background: #444;
@@ -176,39 +198,23 @@
         }
         .status-success { color: #4CAF50; font-weight: bold; }
         .beep-info { font-size: 11px; color: #ffd700; margin-top: 4px; }
-
-        /* --- V model button: right-aligned, no icon --- */
-        .vmodel-btn {
-            background: #3a6ea5;
-            color: white;
-            border: 1px solid #5f8bc9;
-            border-radius: 30px;
-            padding: 8px 24px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-            transition: 0.2s;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .vmodel-btn:hover {
-            background: #4a7eb8;
-            transform: scale(1.02);
-        }
-        .vmodel-btn:active {
-             padding: 5px 14px;
-             font-size: 12px;
-             border-radius: 20px;
-             font-weight: 600;
-        }
     </style>
 </head>
 <body>
 
     <div class="container">
         <h1>Gold Monitor Mizo</h1>
+        
+        <!-- Main Price Display -->
         <div class="price-display" id="price">Loading...</div>
+        
+        <!-- Trading Sessions (Lights) -->
+        <div class="session-indicators">
+            <span>SYD <span id="sess-syd">🔴</span></span>
+            <span>TYO <span id="sess-tyo">🔴</span></span>
+            <span>LDN <span id="sess-ldn">🔴</span></span>
+            <span>NYC <span id="sess-nyc">🔴</span></span>
+        </div>
         
         <!-- Row 1: Unit and Buttons -->
         <div class="controls-row" style="justify-content: space-between; margin-bottom: 10px;">
@@ -217,7 +223,6 @@
                 <select id="unitSelect" onchange="changeUnit()">
                     <option value="ounce">1 Ounce (oz)</option>
                     <option value="gram">1 Gram (g)</option>
-                    <!-- 8g Pound removed from here as it is now on the right axis -->
                 </select>
             </div>
 
@@ -254,12 +259,11 @@
                 <button id="btn-1m" onclick="changeTimeframe('1m')">1M</button>
                 <button id="btn-6m" onclick="changeTimeframe('6m')">6M</button>
                 <button id="btn-1y" onclick="changeTimeframe('1y')">1Y</button>
-                 <button id="btn-2y" onclick="changeTimeframe('2y')">2Y</button>
-
-                 <button id="btn-3y" onclick="changeTimeframe('3y')">3Y</button>
-
+                <button id="btn-2y" onclick="changeTimeframe('2y')">2Y</button>
+                <button id="btn-3y" onclick="changeTimeframe('3y')">3Y</button>
             </div>
         </div>
+        
         <div class="chart-container">
             <canvas id="goldChart"></canvas>
         </div>
@@ -326,215 +330,36 @@
             }
         }, { once: true });
 
-        // ---- V MODEL PAGE ----
-        function openVModelPage() {
-            const imageUrls = ["chart2.png", "chart3.png", "chart6.png"]
-                .map(f => new URL(f, window.location.href).href);
+        // --- TRADING SESSIONS LOGIC ---
+        function updateSessions() {
+            const now = new Date();
+            const utcHours = now.getUTCHours();
+            const utcMins = now.getUTCMinutes();
+            const timeInDecimal = utcHours + (utcMins / 60);
 
-            const pageContent = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>V model · Gold Monitor</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #1e1e1e;
-      font-family: Arial, Helvetica, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-      margin: 0;
-    }
-    .card {
-      position: relative;
-      background: #2d2d2d;
-      border-radius: 24px;
-      padding: 24px 24px 32px;
-      max-width: 1000px;
-      width: 100%;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-      border: 1px solid #3e3e3e;
-      text-align: center;
-    }
-    h1 {
-      color: #ffd700;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-    .pic-switcher {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 10;
-    }
-    .pic-switcher button {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid #5f8bc9;
-      background: #3a6ea5;
-      color: #fff;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.15s;
-      padding: 0;
-      line-height: 1;
-    }
-    .pic-switcher button:hover { background: #4a7eb8; }
-    .pic-switcher button.active {
-      background: #ffd700;
-      color: #1e1e1e;
-      border-color: #ffd700;
-    }
-    .image-wrapper {
-      background: #1a1a1a;
-      border-radius: 18px;
-      padding: 12px;
-      margin: 8px 0 18px;
-      border: 2px solid #3a3a3a;
-      min-height: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .image-wrapper img {
-      max-width: 100%;
-      max-height: 70vh;
-      border-radius: 12px;
-      display: block;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-      transition: transform 0.2s;
-    }
-    .image-wrapper img:hover { transform: scale(1.01); }
-    .placeholder-msg {
-      color: #aaa;
-      font-size: 15px;
-      padding: 40px 20px;
-      line-height: 1.6;
-    }
-    .placeholder-msg code {
-      background: #3a3a3a;
-      padding: 4px 8px;
-      border-radius: 8px;
-      color: #ffd700;
-      font-size: 13px;
-      word-break: break-all;
-    }
-    .back-btn {
-      background: #ffd700;
-      border: none;
-      padding: 12px 30px;
-      border-radius: 40px;
-      font-weight: bold;
-      font-size: 16px;
-      color: #1e1e1e;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 0 #b89e00;
-      transition: 0.15s;
-      margin-top: 8px;
-      text-decoration: none;
-    }
-    .back-btn:hover {
-      background: #ffe44d;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 0 #b89e00;
-    }
-    .back-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #b89e00;
-    }
-    .note {
-      color: #888;
-      font-size: 12px;
-      margin-top: 18px;
-      border-top: 1px solid #3a3a3a;
-      padding-top: 16px;
-    }
-    .note a { color: #ffd700; text-decoration: none; }
-    .note a:hover { text-decoration: underline; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="pic-switcher" id="picSwitcher"></div>
-    <h1>V model</h1>
-    <div class="image-wrapper" id="imageContainer"></div>
-    <button class="back-btn" onclick="window.close();">
-      ← Back to Gold Monitor
-    </button>
-    <div class="note">
-      Picture hosted on GitHub · 
-      <span id="imgStatus">loading…</span>
-    </div>
-  </div>
-  <script>
-    const IMAGES = ${JSON.stringify(imageUrls)};
-    const container = document.getElementById('imageContainer');
-    const statusSpan = document.getElementById('imgStatus');
-    const switcher = document.getElementById('picSwitcher');
-    function showImage(index) {
-      container.innerHTML = '';
-      const img = document.createElement('img');
-      img.src = IMAGES[index];
-      img.alt = 'V model picture ' + (index + 1);
-      img.onload = () => { statusSpan.textContent = 'loaded successfully ✓'; };
-      img.onerror = () => {
-        container.innerHTML = \`
-          <div class="placeholder-msg">
-            ❌ Could not load the image.<br><br>
-            Make sure the URL is correct and the repository is public.<br>
-            <code>\${IMAGES[index]}</code>
-          </div>
-        \`;
-        statusSpan.textContent = 'failed to load';
-      };
-      container.appendChild(img);
-      [...switcher.children].forEach((b, i) =>
-        b.classList.toggle('active', i === index));
-    }
-    IMAGES.forEach((url, i) => {
-      const btn = document.createElement('button');
-      btn.textContent = (i + 1);
-      btn.title = 'Show picture ' + (i + 1);
-      btn.onclick = () => showImage(i);
-      switcher.appendChild(btn);
-    });
-    showImage(0);
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') window.close();
-    });
-  <\/script>
-</body>
-</html>`;
+            const sessions = {
+                'sess-syd': { open: 21, close: 6 },  
+                'sess-tyo': { open: 0, close: 9 },   
+                'sess-ldn': { open: 8, close: 16.5 },
+                'sess-nyc': { open: 13.5, close: 20 }
+            };
 
-            const win = window.open('', '_blank');
-            if (win) {
-                win.document.write(pageContent);
-                win.document.close();
-            } else {
-                alert('Please allow pop-ups for this site to open the V model page.');
+            for (const [id, time] of Object.entries(sessions)) {
+                let isOpen = false;
+                if (time.open > time.close) {
+                    if (timeInDecimal >= time.open || timeInDecimal < time.close) isOpen = true;
+                } else {
+                    if (timeInDecimal >= time.open && timeInDecimal < time.close) isOpen = true;
+                }
+                const el = document.getElementById(id);
+                if (el) el.innerText = isOpen ? '🟢' : '🔴';
             }
         }
 
-        // --- 1. UPDATED CHART INITIALIZATION (DUAL AXIS) ---
+        updateSessions();
+        setInterval(updateSessions, 60000);
+
+        // --- 1. CHART INITIALIZATION (DUAL AXIS) ---
         function initChart() {
             const ctx = document.getElementById('goldChart').getContext('2d');
             goldChart = new Chart(ctx, {
@@ -550,7 +375,7 @@
                         pointRadius: 0, 
                         fill: true,
                         tension: 0,
-                        yAxisID: 'y' // The visible line uses the left axis
+                        yAxisID: 'y' 
                     }]
                 },
                 options: {
@@ -563,7 +388,6 @@
                             grid: { display: false, drawBorder: false },
                             ticks: { color: '#aaa', font: { size: 9 }, maxTicksLimit: 6 }
                         },
-                        // LEFT AXIS (Selected Unit: Ounce or Gram)
                         y: {
                             type: 'linear',
                             display: true,
@@ -571,14 +395,13 @@
                             grid: { color: '#444', drawBorder: false },
                             ticks: { color: '#e0e0e0', font: { size: 10 } }
                         },
-                        // RIGHT AXIS (Always 8g Gold Pound)
                         y1: {
                             type: 'linear',
                             display: true,
                             position: 'right',
-                            grid: { drawOnChartArea: false }, // Don't draw grid lines over the chart
+                            grid: { drawOnChartArea: false },
                             ticks: { 
-                                color: '#e6c200', // Make it gold to match the line
+                                color: '#e6c200',
                                 font: { size: 10 } 
                             }
                         }
@@ -588,7 +411,7 @@
             });
         }
 
-        // --- 2. UPDATED HISTORY LOADER (ADDS HIDDEN COIN DATASET) ---
+        // --- 2. HISTORY LOADER ---
         async function loadHistory() {
             chartLabels.length = 0;
             chartData.length = 0;
@@ -596,25 +419,16 @@
             let interval = "1m"; 
             let limit = 60; 
 
-            if (currentTimeframe === "1h") {
-                interval = "1m"; limit = 60;
-            } else if (currentTimeframe === "24h") {
-                interval = "15m"; limit = 96; 
-            } else if (currentTimeframe === "1w") {
-                interval = "1h"; limit = 168; 
-            } else if (currentTimeframe === "15d") {
-                interval = "4h"; limit = 90;  
-            } else if (currentTimeframe === "1m") {
-                interval = "1d"; limit = 30;  
-            } else if (currentTimeframe === "6m") {
-                interval = "1d"; limit = 180; 
-            } else if (currentTimeframe === "1y") {
-                interval = "1w"; limit = 52;  
-            } else if (currentTimeframe === "2y") {  // 👈 ADD THIS BLOCK
-                interval = "1w"; limit = 104;        // 2 years = 104 weeks
-            }  else if (currentTimeframe === "3y") {
-                interval = "1d"; limit = 1095; // 3 years * 365 days = 1095 days
-            } 
+            if (currentTimeframe === "1h") { interval = "1m"; limit = 60; } 
+            else if (currentTimeframe === "24h") { interval = "15m"; limit = 96; } 
+            else if (currentTimeframe === "1w") { interval = "1h"; limit = 168; } 
+            else if (currentTimeframe === "15d") { interval = "4h"; limit = 90; } 
+            else if (currentTimeframe === "1m") { interval = "1d"; limit = 30; } 
+            else if (currentTimeframe === "6m") { interval = "1d"; limit = 180; } 
+            else if (currentTimeframe === "1y") { interval = "1w"; limit = 52; } 
+            else if (currentTimeframe === "2y") { interval = "1w"; limit = 104; }  
+            else if (currentTimeframe === "3y") { interval = "1d"; limit = 1095; } 
+
             try {
                 const url = `https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${interval}&limit=${limit}`;
                 const response = await fetch(url);
@@ -625,7 +439,7 @@
                     dataLength -= 2; 
                 }
 
-                let coinData = []; // Hidden dataset for right axis
+                let coinData = []; 
 
                 for (let i = 0; i < dataLength; i++) {
                     let timestamp = data[i][0];
@@ -643,8 +457,6 @@
                     }
 
                     let convertedPrice = convertPrice(closePriceOz, "ounce");
-                    
-                    // Calculate 8g coin price
                     let priceInGrams = closePriceOz / GRAMS_PER_OUNCE;
                     let coinPrice = 20 + (7 * priceInGrams);
 
@@ -653,7 +465,6 @@
                     coinData.push(coinPrice);
                 }
                 
-                // Update or create the hidden dataset for the right axis
                 if (goldChart.data.datasets.length === 1) {
                     goldChart.data.datasets.push({
                         label: 'Coin Price (Hidden)',
@@ -662,7 +473,7 @@
                         backgroundColor: 'transparent',
                         pointRadius: 0,
                         fill: false,
-                        yAxisID: 'y1' // Bind to right axis
+                        yAxisID: 'y1' 
                     });
                 } else {
                     goldChart.data.datasets[1].data = coinData;
@@ -712,13 +523,10 @@
 
         function changeTimeframe(tf) {
             currentTimeframe = tf;
-            
             const buttons = document.querySelectorAll('.timeframe-selector button');
             buttons.forEach(btn => btn.classList.remove('active'));
-            
             const activeBtn = document.getElementById(`btn-${tf}`);
             if (activeBtn) activeBtn.classList.add('active');
-
             loadHistory().then(() => updatePrice());
         }
 
@@ -752,9 +560,7 @@
                 triggeredAlerts[id] = false; 
             });
 
-            if (triggerUpdate) {
-                loadHistory().then(() => updatePrice());
-            }
+            if (triggerUpdate) loadHistory().then(() => updatePrice());
         }
 
         function playBeeps(numBeeps) {
@@ -765,28 +571,22 @@
             for (let i = 0; i < numBeeps; i++) {
                 let osc = audioCtx.createOscillator();
                 let gain = audioCtx.createGain();
-                
                 osc.type = 'sine'; 
                 osc.frequency.setValueAtTime(880, time); 
-                
                 gain.gain.setValueAtTime(0, time);
                 gain.gain.linearRampToValueAtTime(0.6, time + 0.05); 
                 gain.gain.setValueAtTime(0.6, time + 0.7);           
                 gain.gain.linearRampToValueAtTime(0, time + 0.8);    
-                
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-                
                 osc.start(time);
                 osc.stop(time + 0.8); 
-                
                 time += 0.9; 
             }
         }
 
         function enableAlerts() {
             unlockAudio();
-
             localStorage.setItem("gold_activated", "true");
             notificationsAllowed = true;
 
@@ -803,7 +603,7 @@
             }
         }
 
-               async function fetchLiveGoldPrice() {
+        async function fetchLiveGoldPrice() {
             try {
                 const response = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT");
                 const data = await response.json();
@@ -821,9 +621,9 @@
             intervalId = setInterval(updatePrice, seconds * 1000);
         }
 
-        // --- 3. UPDATED LIVE TICKER (UPDATES BOTH AXES) ---
+        // --- 3. FAST TICKER (Restored Original Speed) ---
         async function updatePrice() {
-            const price = await fetchLiveGoldPrice(); // Returns price in current unit (oz or g)
+            const price = await fetchLiveGoldPrice(); 
             
             if (price !== null) {
                 document.getElementById("price").innerText = price.toFixed(2) + " " + currentUnitText;
@@ -833,13 +633,11 @@
                     chartLabels.push(timeStr);
                     chartData.push(price);
 
-                    // Calculate the corresponding coin price for the right axis
-                    // We need the price in Ounces to do the math
+                    // Get the raw oz price from the fetched unit price
                     let priceInOz = (currentUnit === 'gram') ? price * GRAMS_PER_OUNCE : price;
                     let priceInGrams = priceInOz / GRAMS_PER_OUNCE;
                     let coinPrice = 20 + (7 * priceInGrams);
 
-                    // Push to the hidden dataset (Right Axis)
                     if (goldChart.data.datasets.length > 1) {
                         goldChart.data.datasets[1].data.push(coinPrice);
                         
