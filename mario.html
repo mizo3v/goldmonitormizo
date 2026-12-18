@@ -17,7 +17,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:auto}
+html,body{margin:0;height:auto;max-width:100%;overflow-x:hidden}
+body{touch-action:pan-y}
 body{
   background-color:var(--bg);
   background-image:
@@ -117,13 +118,24 @@ fieldset.field{border:0;margin:0;padding:0}
   .who{font-size:.95rem}
   .boards.online .board[data-i="1"] .germs,.boards.online .board[data-i="1"] .next{display:none}
 }
+@media (max-width:560px){
+  #game>.bar .status{flex:1 0 100%;order:5;font-size:.82rem}
+  #game>.bar #mute{margin-left:auto}
+}
+@media (max-width:700px){
+  .boards.online,.boards.solo{display:grid;gap:10px;align-items:start;justify-content:stretch}
+  .boards.online{grid-template-columns:minmax(0,1fr) 120px;grid-template-areas:"me rival" "me mid"}
+  .boards.solo{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"me mid"}
+  .boards.online .board[data-i="0"],.boards.solo .board[data-i="0"]{grid-area:me;max-width:none;flex:none}
+  .boards.online .board[data-i="1"]{grid-area:rival;max-width:none;flex:none}
+  .boards.online .mid,.boards.solo .mid{grid-area:mid;order:0;flex:none;flex-direction:column;justify-content:flex-start;padding:10px 6px;gap:12px;width:auto}
+}
 </style>
 
 <main class="wrap">
   <header class="brand">
     <span class="logo-pill" aria-hidden="true"><i></i><i></i></span>
     <h1>dr mario</h1>
-    <p class="tag">Drop pills, line up four of a color, and clear every germ before your rival does.</p>
   </header>
 
   <section id="menu" class="wrap">
