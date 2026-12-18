@@ -1,3 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>dr mario</title>
 <meta name="claude:search" content="dr mario is a falling-capsule puzzle game for two players. Drop two-color pills into a bottle, line up four of the same color to wipe out the germs, and send junk pills to your rival. Play on one keyboard, solo, or online on two devices with a four-letter room code. Similar to classic pill-and-virus puzzle games.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -122,13 +125,18 @@ fieldset.field{border:0;margin:0;padding:0}
   #game>.bar .status{flex:1 0 100%;order:5;font-size:.82rem}
   #game>.bar #mute{margin-left:auto}
 }
+.boards.online,.boards.solo{display:grid;gap:12px;align-items:start;justify-content:center}
+.boards.online{grid-template-columns:minmax(0,340px) 170px;grid-template-rows:auto auto 1fr;grid-template-areas:"me rival" "me mid" "me ."}
+.boards.solo{grid-template-columns:minmax(0,340px) 130px;grid-template-areas:"me mid"}
+.boards.online .board[data-i="0"],.boards.solo .board[data-i="0"]{grid-area:me;max-width:none;flex:none}
+.boards.online .board[data-i="1"]{grid-area:rival;max-width:none;flex:none}
+.boards.online .mid,.boards.solo .mid{grid-area:mid;order:0;flex:none;flex-direction:column;justify-content:flex-start;padding:10px 6px;gap:12px;width:auto}
+.pad,.actions{position:relative;z-index:6}
+#swipezone{position:fixed;left:0;right:0;bottom:0;height:50%;z-index:5;touch-action:none}
 @media (max-width:700px){
-  .boards.online,.boards.solo{display:grid;gap:10px;align-items:start;justify-content:stretch}
-  .boards.online{grid-template-columns:minmax(0,1fr) 120px;grid-template-areas:"me rival" "me mid"}
-  .boards.solo{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"me mid"}
-  .boards.online .board[data-i="0"],.boards.solo .board[data-i="0"]{grid-area:me;max-width:none;flex:none}
-  .boards.online .board[data-i="1"]{grid-area:rival;max-width:none;flex:none}
-  .boards.online .mid,.boards.solo .mid{grid-area:mid;order:0;flex:none;flex-direction:column;justify-content:flex-start;padding:10px 6px;gap:12px;width:auto}
+  .boards.online{grid-template-columns:minmax(0,1fr) 120px}
+  .boards.solo{grid-template-columns:minmax(0,1fr) 112px}
+  .boards.online,.boards.solo{gap:10px;justify-content:stretch}
 }
 </style>
 
@@ -514,7 +522,7 @@ function showGame(mode){
   const touch=mode!=='local'&&matchMedia('(pointer:coarse)').matches;
   $('#keys').textContent=mode==='local'
     ?'Player 1: A D move, S drop, W turn, Q turn back. Player 2: left and right arrows move, down drops, up turns, Enter turns back. P pauses.'
-    :touch?'On your bottle: swipe left or right to move the pill, double-tap to flip it. Or use the buttons above.'
+    :touch?'Swipe left or right on the lower half of the screen to move the pill. Double-tap there to flip it. Or use the buttons above.'
     :'A D or the left and right arrows move. S or down drops. W or up turns, Q or Enter turns back.';
   $('#pad').hidden=!touch;
   B.forEach(b=>{b.lastG=-1;b.lastI=-1});
@@ -731,33 +739,43 @@ $$('#pad button').forEach(b=>{
   for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
 });
 
-/* ---------- swipe and double-tap on your own bottle ---------- */
+/* ---------- swipe and double-tap: lower half of the screen, and on the bottle ---------- */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const zone=document.createElement('div');zone.id='swipezone';zone.hidden=true;document.body.append(zone);
 (()=>{
   const fr=$('.frame',B[0].el);fr.style.touchAction='none';
-  let id=null,lastX=0,sx=0,sy=0,t0=0,moved=false,lastTap=0;
+  let lastTap=0;
   const live=()=>G.state==='play'&&!G.paused;
-  fr.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'||G.mode==='local')return;
-    id=e.pointerId;lastX=sx=e.clientX;sy=e.clientY;t0=performance.now();moved=false;
-    try{fr.setPointerCapture(id)}catch(x){}
-  });
-  fr.addEventListener('pointermove',e=>{
-    if(e.pointerId!==id)return;
-    const step=Math.max(18,fr.clientWidth/COLS*.9);
-    if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)moved=true;
-    while(e.clientX-lastX>=step){lastX+=step;if(live())act(G.players[0],'R')}
-    while(lastX-e.clientX>=step){lastX-=step;if(live())act(G.players[0],'L')}
-  });
-  fr.addEventListener('pointerup',e=>{
-    if(e.pointerId!==id)return;
-    id=null;
-    const now=performance.now();
-    if(!moved&&now-t0<300&&live()){
-      if(now-lastTap<350){act(G.players[0],'cw');lastTap=0}else lastTap=now;
-    }
-  });
-  fr.addEventListener('pointercancel',()=>{id=null});
+  function bind(el){
+    let id=null,lastX=0,sx=0,sy=0,t0=0,moved=false;
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'||G.mode==='local')return;
+      id=e.pointerId;lastX=sx=e.clientX;sy=e.clientY;t0=performance.now();moved=false;
+      try{el.setPointerCapture(id)}catch(x){}
+    });
+    el.addEventListener('pointermove',e=>{
+      if(e.pointerId!==id)return;
+      const step=Math.max(18,fr.clientWidth/COLS*.9);
+      if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)moved=true;
+      while(e.clientX-lastX>=step){lastX+=step;if(live())act(G.players[0],'R')}
+      while(lastX-e.clientX>=step){lastX-=step;if(live())act(G.players[0],'L')}
+    });
+    el.addEventListener('pointerup',e=>{
+      if(e.pointerId!==id)return;
+      id=null;
+      const now=performance.now();
+      if(!moved&&now-t0<300&&live()){
+        if(now-lastTap<350){act(G.players[0],'cw');lastTap=0}else lastTap=now;
+      }
+    });
+    el.addEventListener('pointercancel',()=>{id=null});
+  }
+  bind(fr);bind(zone);
 })();
+function updateZone(){
+  const want=COARSE&&G.mode&&G.mode!=='local'&&G.state==='play';
+  if(zone.hidden===!!want)zone.hidden=!want;
+}
 
 /* ---------- loop ---------- */
 function update(dt){
@@ -814,7 +832,7 @@ function draw(ts){
 function frame(ts){
   const dt=Math.min(50,ts-(G.last||ts));G.last=ts;
   if(G.mode&&!G.paused)update(dt);
-  draw(ts);
+  draw(ts);updateZone();
   requestAnimationFrame(frame);
 }
 
