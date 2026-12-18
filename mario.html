@@ -175,7 +175,6 @@ fieldset.field{border:0;margin:0;padding:0}
       <div class="board" data-i="1"></div>
     </div>
     <div id="actions" class="bar actions" hidden></div>
-    <p id="keys" class="keys"></p>
     <div id="pad" class="pad" hidden>
       <button data-act="L" aria-label="Move left">&#9664;</button>
       <button data-act="R" aria-label="Move right">&#9654;</button>
@@ -183,6 +182,7 @@ fieldset.field{border:0;margin:0;padding:0}
       <button data-act="cw" aria-label="Turn">&#8635;</button>
       <button data-act="down" aria-label="Drop faster">&#9660;</button>
     </div>
+    <p id="keys" class="keys"></p>
   </section>
 </main>
 
@@ -499,10 +499,12 @@ function showGame(mode){
   $('#pause').hidden=mode==='online';
   const names={local:['Player 1','Player 2'],solo:['Your bottle',''],online:['You','Rival']}[mode];
   B[0].who.textContent=names[0];B[1].who.textContent=names[1];
+  const touch=mode!=='local'&&matchMedia('(pointer:coarse)').matches;
   $('#keys').textContent=mode==='local'
     ?'Player 1: A D move, S drop, W turn, Q turn back. Player 2: left and right arrows move, down drops, up turns, Enter turns back. P pauses.'
+    :touch?'On your bottle: swipe left or right to move the pill, double-tap to flip it. Or use the buttons above.'
     :'A D or the left and right arrows move. S or down drops. W or up turns, Q or Enter turns back.';
-  $('#pad').hidden=!(mode!=='local'&&matchMedia('(pointer:coarse)').matches);
+  $('#pad').hidden=!touch;
   B.forEach(b=>{b.lastG=-1;b.lastI=-1});
   setMid();
 }
@@ -716,6 +718,34 @@ $$('#pad button').forEach(b=>{
   });
   for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
 });
+
+/* ---------- swipe and double-tap on your own bottle ---------- */
+(()=>{
+  const fr=$('.frame',B[0].el);fr.style.touchAction='none';
+  let id=null,lastX=0,sx=0,sy=0,t0=0,moved=false,lastTap=0;
+  const live=()=>G.state==='play'&&!G.paused;
+  fr.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'||G.mode==='local')return;
+    id=e.pointerId;lastX=sx=e.clientX;sy=e.clientY;t0=performance.now();moved=false;
+    try{fr.setPointerCapture(id)}catch(x){}
+  });
+  fr.addEventListener('pointermove',e=>{
+    if(e.pointerId!==id)return;
+    const step=Math.max(18,fr.clientWidth/COLS*.9);
+    if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)moved=true;
+    while(e.clientX-lastX>=step){lastX+=step;if(live())act(G.players[0],'R')}
+    while(lastX-e.clientX>=step){lastX-=step;if(live())act(G.players[0],'L')}
+  });
+  fr.addEventListener('pointerup',e=>{
+    if(e.pointerId!==id)return;
+    id=null;
+    const now=performance.now();
+    if(!moved&&now-t0<300&&live()){
+      if(now-lastTap<350){act(G.players[0],'cw');lastTap=0}else lastTap=now;
+    }
+  });
+  fr.addEventListener('pointercancel',()=>{id=null});
+})();
 
 /* ---------- loop ---------- */
 function update(dt){
