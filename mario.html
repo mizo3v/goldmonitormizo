@@ -103,12 +103,14 @@ fieldset.field{border:0;margin:0;padding:0}
 }
 .boards.online .board[data-i="1"] .veil{font-size:.65rem}
 .keys{margin:0;color:var(--page-muted);font-size:.88rem;text-align:center}
-.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:0 auto;width:100%}
+.pad{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px;max-width:520px;margin:0 auto;width:100%}
 .pad button{
-  min-height:56px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);
-  font:600 1.4rem var(--display);touch-action:none;user-select:none;-webkit-user-select:none;
+  min-height:80px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);
+  font:600 2.2rem var(--display);touch-action:none;user-select:none;-webkit-user-select:none;
 }
 .pad button:active{background:var(--accent);color:var(--accent-ink)}
+.pad .flip{border-color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pad .flip small{font:400 .6rem var(--pixel);margin-top:6px;letter-spacing:.05em}
 .mid{flex:0 0 112px;align-self:center;background:var(--card);border:3px solid var(--line);border-radius:10px;padding:12px 8px;display:flex;flex-direction:column;gap:14px;text-align:center;font:400 .55rem/1.6 var(--pixel);text-transform:uppercase;color:var(--muted)}
 .mid .big{display:block;font-size:1rem;color:var(--bg);margin-top:4px;font-variant-numeric:tabular-nums}
 .mid .row{display:flex;justify-content:space-around;gap:6px}
@@ -196,10 +198,9 @@ fieldset.field{border:0;margin:0;padding:0}
     </div>
     <div id="actions" class="bar actions" hidden></div>
     <div id="pad" class="pad" hidden>
+      <button data-act="cw" class="flip" aria-label="Flip the pill">&#8635;<small>FLIP</small></button>
       <button data-act="L" aria-label="Move left">&#9664;</button>
       <button data-act="R" aria-label="Move right">&#9654;</button>
-      <button data-act="ccw" aria-label="Turn back">&#8634;</button>
-      <button data-act="cw" aria-label="Turn">&#8635;</button>
       <button data-act="down" aria-label="Drop faster">&#9660;</button>
     </div>
     <p id="keys" class="keys"></p>
@@ -522,7 +523,7 @@ function showGame(mode){
   const touch=mode!=='local'&&matchMedia('(pointer:coarse)').matches;
   $('#keys').textContent=mode==='local'
     ?'Player 1: A D move, S drop, W turn, Q turn back. Player 2: left and right arrows move, down drops, up turns, Enter turns back. P pauses.'
-    :touch?'Swipe left or right on the lower half of the screen to move the pill. Double-tap there to flip it. Or use the buttons above.'
+    :touch?'Swipe left or right on the lower half of the screen to move the pill. Double-tap there to flip it. Or use the big buttons above.'
     :'A D or the left and right arrows move. S or down drops. W or up turns, Q or Enter turns back.';
   $('#pad').hidden=!touch;
   B.forEach(b=>{b.lastG=-1;b.lastI=-1});
